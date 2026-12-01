@@ -46,7 +46,7 @@ export default async function ExchangePage({
       <section aria-labelledby="all-projects" className="px-32 pt-24 pb-48">
         <div className="flex items-baseline justify-between pb-16">
           <h2 id="all-projects" className="text-gray-1 text-xl">
-            {filtered ? "Results" : "All projects"}
+            {filtered ? "Results" : "Open projects"}
           </h2>
           <span className="text-gray-3 tabular-nums" aria-live="polite">
             {firstPage.totalCount.toLocaleString()}{" "}

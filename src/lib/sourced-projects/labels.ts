@@ -1,4 +1,9 @@
-import type { CauseArea, LinkType, SourcedProjectStatus } from "@prisma/client";
+import type {
+  CauseArea,
+  ClaimStatus,
+  LinkType,
+  SourcedProjectStatus,
+} from "@prisma/client";
 
 export const CAUSE_AREA_LABELS: Record<CauseArea, string> = {
   HEALTH: "Health",
@@ -19,6 +24,15 @@ export const STATUS_LABELS: Record<SourcedProjectStatus, string> = {
   IN_PROGRESS: "In progress",
   COMPLETED: "Completed",
   ARCHIVED: "Archived",
+};
+
+export const CLAIM_STATUS_LABELS: Record<ClaimStatus, string> = {
+  PENDING: "Pending",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+  EXPIRED: "Expired",
+  ABANDONED: "Released",
 };
 
 export const LINK_TYPE_LABELS: Record<LinkType, string> = {

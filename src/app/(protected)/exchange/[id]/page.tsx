@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { ArrowLeft, Check, ExternalLink } from "lucide-react";
 import { CauseBanner } from "@/components/exchange/CauseBanner";
+import { ClaimPanel } from "@/components/exchange/ClaimPanel";
+import { ContactPanel } from "@/components/exchange/ContactPanel";
 import { ListingManageActions } from "@/components/exchange/ListingManageActions";
 import { StatusBadge } from "@/components/exchange/StatusBadge";
 import { Card } from "@/components/ui/Card";
@@ -10,6 +12,8 @@ import { getViewer } from "@/lib/graphql/handler";
 import { CAUSE_AREA_LABELS, formatDate } from "@/lib/sourced-projects/labels";
 import { listingsApi } from "@/lib/sourced-projects/listings-server";
 import { canManageListing } from "@/lib/sourced-projects/permissions";
+import { claimPanelMode } from "@/lib/sourced-projects/claim-view";
+import { MAX_CLAIM_MESSAGE_LENGTH } from "@/lib/sourced-projects/claims";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -118,7 +122,14 @@ export default async function ListingPage({
             </div>
           </article>
 
-          <aside>
+          <aside className="space-y-16">
+            {viewer && (
+              <ClaimPanel
+                listing={listing}
+                mode={claimPanelMode(viewer, listing)}
+                maxMessageLength={MAX_CLAIM_MESSAGE_LENGTH}
+              />
+            )}
             <Card className="bg-root p-20">
               <h2 className="text-gray-1 text-xl">At a glance</h2>
               <dl className="mt-16 space-y-16">
@@ -131,15 +142,13 @@ export default async function ListingPage({
                 <Fact label="Sourcing chapter">
                   {listing.sourcingChapter.name}
                 </Fact>
-                {listing.contact && (
-                  <Fact label="Nonprofit">{listing.contact.clientOrgName}</Fact>
-                )}
                 {listing.techContext && (
                   <Fact label="Tech context">{listing.techContext}</Fact>
                 )}
                 <Fact label="Posted">{formatDate(listing.postedAt)}</Fact>
               </dl>
             </Card>
+            <ContactPanel contact={listing.contact} />
           </aside>
         </div>
       </div>

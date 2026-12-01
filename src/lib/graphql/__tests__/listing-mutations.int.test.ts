@@ -381,6 +381,18 @@ describe("listings search and filters", () => {
     for (const node of nodes) expect(pick(node)).toBe(expected);
   });
 
+  it("filters by a set of statuses, with status taking precedence", async () => {
+    const statusIn = ["AVAILABLE", "CLAIM_PENDING"];
+    const { nodes } = await search(VOLUNTEER, { filter: { statusIn } });
+    expect(nodes.length).toBeGreaterThan(0);
+    for (const node of nodes) expect(statusIn).toContain(node.status);
+
+    const both = await search(VOLUNTEER, {
+      filter: { statusIn, status: "CLAIMED" },
+    });
+    for (const node of both.nodes) expect(node.status).toBe("CLAIMED");
+  });
+
   it("treats a blank search as no search", async () => {
     const all = await search(VOLUNTEER, {});
     const blank = await search(VOLUNTEER, { search: "   " });

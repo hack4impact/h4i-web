@@ -1,4 +1,9 @@
-import type { CauseArea, LinkType, SourcedProjectStatus } from "@prisma/client";
+import type {
+  CauseArea,
+  ClaimStatus,
+  LinkType,
+  SourcedProjectStatus,
+} from "@prisma/client";
 import type { GraphQLRequest } from "@/lib/graphql/request";
 
 export const LISTINGS_PAGE_SIZE = 12;
@@ -14,6 +19,39 @@ const SUMMARY_FIELDS = /* GraphQL */ `
   postedAt
   sourcingChapter { id name }
   contact { clientOrgName }
+`;
+
+const CLAIM_FIELDS = /* GraphQL */ `
+  id
+  status
+  message
+  requestedAt
+  resolvedAt
+  claimingChapter { id name }
+`;
+
+const CLAIMS_QUERY = /* GraphQL */ `
+  query Claims($direction: ClaimDirection!, $status: ClaimStatus) {
+    claims(direction: $direction, status: $status) {
+      ${CLAIM_FIELDS}
+      listing { id title status sourcingChapter { id name } }
+    }
+  }
+`;
+
+const REQUEST_CLAIM = /* GraphQL */ `
+  mutation RequestClaim($listingId: ID!, $message: String) {
+    requestClaim(listingId: $listingId, message: $message) {
+      id
+    }
+  }
+`;
+
+// approveClaim, rejectClaim, withdrawClaim, and abandonClaim share a shape.
+const resolveClaimMutation = (name: string) => /* GraphQL */ `
+  mutation ResolveClaim($id: ID!) {
+    ${name}(id: $id) { id }
+  }
 `;
 
 const LISTINGS_QUERY = /* GraphQL */ `
@@ -48,6 +86,7 @@ const LISTING_QUERY = /* GraphQL */ `
         clientContactPhone
         partnerNotes
       }
+      activeClaim { ${CLAIM_FIELDS} }
     }
   }
 `;
@@ -116,7 +155,30 @@ export type ListingDetail = Omit<ListingSummary, "contact"> & {
   lastVerifiedAt: string;
   links: (ListingLink & { id: string })[];
   contact: ListingContact | null;
+  // The pending or approved claim, if any.
+  activeClaim: Claim | null;
 };
+
+export type Claim = {
+  id: string;
+  status: ClaimStatus;
+  message: string | null;
+  requestedAt: string;
+  resolvedAt: string | null;
+  claimingChapter: Chapter;
+};
+
+export type ClaimWithListing = Claim & {
+  listing: {
+    id: string;
+    title: string;
+    status: SourcedProjectStatus;
+    sourcingChapter: Chapter;
+  };
+};
+
+export type ClaimDirection = "INCOMING" | "OUTGOING";
+export type ClaimAction = "approve" | "reject" | "withdraw" | "abandon";
 
 export type ListingsPage = {
   nodes: ListingSummary[];
@@ -126,6 +188,7 @@ export type ListingsPage = {
 
 export type ListingFilter = {
   status?: SourcedProjectStatus;
+  statusIn?: SourcedProjectStatus[];
   causeArea?: CauseArea;
   sourcingChapterId?: string;
 };
@@ -197,6 +260,31 @@ export function createListingsApi(request: GraphQLRequest) {
         { id }
       );
       return data.withdrawListing;
+    },
+
+    async claims(direction: ClaimDirection, status?: ClaimStatus) {
+      const data = await request<{ claims: ClaimWithListing[] }>(CLAIMS_QUERY, {
+        direction,
+        status,
+      });
+      return data.claims;
+    },
+
+    async requestClaim(listingId: string, message: string | null) {
+      const data = await request<{ requestClaim: { id: string } }>(
+        REQUEST_CLAIM,
+        { listingId, message }
+      );
+      return data.requestClaim;
+    },
+
+    async resolveClaim(id: string, action: ClaimAction) {
+      const field = `${action}Claim`;
+      const data = await request<Record<string, { id: string }>>(
+        resolveClaimMutation(field),
+        { id }
+      );
+      return data[field];
     },
   };
 }

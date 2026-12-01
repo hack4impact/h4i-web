@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:int": "vitest run --config vitest.int.config.mts --passWithNoTests",
+    "test:e2e": "playwright test",
     "db:up": "docker compose up -d",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
@@ -52,6 +53,7 @@
     "*.{ts,tsx,js,jsx,json,css,md}": "prettier --write"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^26.6.5",
     "@types/pg": "^8.23.1",

@@ -435,7 +435,7 @@ export function ListingForm({
         description={
           <span className="inline-flex items-center gap-4">
             <Lock size={11} strokeWidth={1.75} />
-            Only chapter leaders and admins can see this section.
+            Only chapter leads and admins can see this section.
           </span>
         }
       >

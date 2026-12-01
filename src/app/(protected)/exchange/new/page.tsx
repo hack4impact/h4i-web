@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ListingForm } from "@/components/exchange/ListingForm";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { ADMIN_ROLES, hasRole } from "@/lib/auth/roles";
 import { getViewer } from "@/lib/graphql/handler";
 import { listingsApi } from "@/lib/sourced-projects/listings-server";
 import { canPostListing } from "@/lib/sourced-projects/permissions";
@@ -10,8 +11,9 @@ export default async function NewListingPage() {
   if (!viewer || !canPostListing(viewer)) notFound();
 
   // Leaders post for their own chapter; admins have none, so they pick one.
-  const chapters =
-    viewer.role === "ADMIN" ? await listingsApi.chapters() : undefined;
+  const chapters = hasRole(viewer.role, ADMIN_ROLES)
+    ? await listingsApi.chapters()
+    : undefined;
 
   return (
     <div className="h-full overflow-y-auto pt-32">

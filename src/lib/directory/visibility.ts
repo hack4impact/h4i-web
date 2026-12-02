@@ -30,8 +30,10 @@ import { DIRECTORY_ADMIN_ROLES } from "@/lib/auth/roles";
  * - List, detail, and count must stay consistent about conflicts without
  *   deleting profiles or picking an arbitrary winner.
  *
- * Unresolved PRD policy: whether admins may EDIT another person's profile.
- * This module governs reads only.
+ * Writes live elsewhere. This module governs reads only; who may edit a profile
+ * is canEditDirectoryProfile in @/lib/auth/roles (PRD: a member edits their own
+ * and no one else's, Nationals may edit any record), and which fields an owner
+ * may touch is ownerEditableProfileFieldsSchema.
  */
 
 export type DirectoryApprovalStatusName = "PENDING" | "APPROVED" | "REJECTED";

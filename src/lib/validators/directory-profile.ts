@@ -112,3 +112,28 @@ export const directoryProfileFieldsSchema = z.object({
 export type DirectoryProfileFields = z.infer<
   typeof directoryProfileFieldsSchema
 >;
+
+/**
+ * Fields a profile OWNER may set on themselves.
+ *
+ * Derived from directoryProfileFieldsSchema rather than written out again, so
+ * a field added above cannot silently go missing here. Two deliberate removals:
+ *
+ * - directoryOptIn — consent has one entry point, setOwnDirectoryOptIn(). That
+ *   path carries the duplicate Member/Alumni visibility check and writes a
+ *   PROFILE_CONSENTED audit row. Accepting the flag through a generic field
+ *   update would route around both.
+ * - chapterId — chapter affiliation is identity, not profile content. Nationals
+ *   assign it, and the Ops API is the intended source of record.
+ *
+ * .strict() rather than Zod's default strip: an input carrying userId,
+ * approvalStatus or adminHidden is a privilege-escalation attempt, and it
+ * should fail loudly at the boundary instead of being quietly discarded.
+ */
+export const ownerEditableProfileFieldsSchema = directoryProfileFieldsSchema
+  .omit({ directoryOptIn: true, chapterId: true })
+  .strict();
+
+export type OwnerEditableProfileFields = z.infer<
+  typeof ownerEditableProfileFieldsSchema
+>;

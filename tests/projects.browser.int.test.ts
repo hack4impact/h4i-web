@@ -117,6 +117,11 @@ it("covers project browsing, mobile keyboard use and Lead/Admin publishing", asy
       .waitFor();
     assert.equal(await region.locator("li").count(), 2);
     assert.ok(!(await region.innerText()).includes("Hidden"));
+    assert.equal(
+      await p.getByRole("combobox", { name: "Chapter", exact: true }).count(),
+      0
+    );
+    await p.getByText("Filter", { exact: true }).click();
     assert.ok(
       !(
         await p
@@ -127,6 +132,7 @@ it("covers project browsing, mobile keyboard use and Lead/Admin publishing", asy
     await p.getByRole("link", { name: "Next page", exact: true }).click();
     await settle(p, { page: "2", q: prefix, sort: "name", page_size: "2" });
     assert.equal(await region.locator("li").count(), 2);
+    await p.getByText("Filter", { exact: true }).click();
     await p
       .getByRole("combobox", { name: "Chapter", exact: true })
       .selectOption(own);
@@ -227,7 +233,7 @@ it("covers project browsing, mobile keyboard use and Lead/Admin publishing", asy
         name: "Search and filter projects",
       });
       for (const select of await controls
-        .locator("input[type=search],select,button")
+        .locator("input[type=search],select:visible,button:visible,summary")
         .all()) {
         const box = await select.boundingBox();
         assert.ok(box && box.width >= 44 && box.height >= 44);
@@ -242,10 +248,35 @@ it("covers project browsing, mobile keyboard use and Lead/Admin publishing", asy
     await p.keyboard.press("Tab");
     assert.equal(
       await p
+        .locator("summary")
+        .first()
+        .evaluate((e) => e === document.activeElement),
+      true
+    );
+    await p.keyboard.press("Enter");
+    await p.keyboard.press("Tab");
+    assert.equal(
+      await p
         .getByRole("combobox", { name: "Chapter", exact: true })
         .evaluate((e) => e === document.activeElement),
       true
     );
+    await p.keyboard.press("Escape");
+    assert.equal(await p.locator("details[open]").count(), 0);
+    assert.equal(
+      await p
+        .locator("summary")
+        .first()
+        .evaluate((e) => e === document.activeElement),
+      true
+    );
+    await p.getByText("Sort", { exact: true }).click();
+    await p
+      .getByRole("combobox", { name: "Sort projects", exact: true })
+      .selectOption("name");
+    await settle(p, { sort: "name" });
+    await search.click();
+    assert.equal(await p.locator("details[open]").count(), 0);
     const ap = await admin.newPage();
     await ap.setViewportSize({ width: 320, height: 900 });
     await ap.goto(origin + `/projects?q=${prefix}`);

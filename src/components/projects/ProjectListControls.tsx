@@ -3,6 +3,7 @@
 import { useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Search, ChevronDown } from "lucide-react";
 import {
   projectSortLabels,
   projectLengthLabels,
@@ -48,6 +49,16 @@ export function ProjectListControls({
     query.project_length,
     query.impact_area,
   ]);
+  useEffect(() => {
+    function closeOutside(event: PointerEvent) {
+      form.current?.querySelectorAll("details[open]").forEach((element) => {
+        if (!element.contains(event.target as Node))
+          element.removeAttribute("open");
+      });
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, []);
   function apply() {
     if (timer.current) clearTimeout(timer.current);
     if (!form.current) return;
@@ -94,10 +105,24 @@ export function ProjectListControls({
           event.preventDefault();
           apply();
         }}
-        className="grid min-w-0 grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-3"
+        className="relative flex min-w-0 flex-wrap items-center justify-end gap-12"
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          const open = form.current?.querySelector("details[open]");
+          if (open) {
+            event.preventDefault();
+            open.removeAttribute("open");
+            open.querySelector("summary")?.focus();
+          }
+        }}
       >
-        <label className="min-w-0 space-y-6 sm:col-span-2 lg:col-span-3">
-          <span className="block">Search projects or chapters</span>
+        <label className="relative min-w-0 basis-full sm:flex-1 sm:basis-0">
+          <span className="sr-only">Search projects or chapters</span>
+          <Search
+            aria-hidden="true"
+            size={16}
+            className="text-gray-2 pointer-events-none absolute top-1/2 left-12 -translate-y-1/2"
+          />
           <input
             ref={search}
             type="search"
@@ -107,8 +132,8 @@ export function ProjectListControls({
             maxLength={200}
             list="project-chapter-suggestions"
             aria-describedby="project-search-help"
-            className={control}
-            placeholder="Project, chapter, or nonprofit name"
+            className="border-separator bg-root rounded-4 focus-visible:outline-focus min-h-44 w-full border pr-8 pl-36 focus-visible:outline-2"
+            placeholder="Search"
             onChange={() => {
               if (timer.current) clearTimeout(timer.current);
               timer.current = setTimeout(apply, 350);
@@ -119,108 +144,143 @@ export function ProjectListControls({
               <option key={c.id} value={c.name} />
             ))}
           </datalist>
-          <span id="project-search-help" className="text-gray-3 block text-sm">
+          <span id="project-search-help" className="sr-only">
             Results update as you type. Chapter names are suggested; you can
-            also select a chapter below.
+            also select a chapter in Filter.
           </span>
         </label>
-        <label className="min-w-0 space-y-6">
-          <span className="block">Chapter</span>
-          <select
-            name="chapter_id"
-            aria-label="Chapter"
-            className={control}
-            value={query.chapter_id ?? ""}
-            onChange={apply}
+        <details name="project-toolbar" className="group sm:relative">
+          <summary className="group rounded-4 bg-blue-2 hover:bg-blue-1 focus-visible:outline-focus flex min-h-44 cursor-pointer list-none items-center justify-between gap-12 px-10 text-white focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+            Filter{" "}
+            <ChevronDown
+              aria-hidden="true"
+              size={16}
+              className="transition-transform group-open:rotate-180"
+            />
+          </summary>
+          <div
+            className="border-separator bg-root rounded-6 absolute inset-x-0 top-[calc(100%+8px)] z-30 space-y-16 border p-16 shadow-lg sm:inset-x-auto sm:right-0 sm:w-320"
+            aria-label="Project filters"
           >
-            <option value="">All chapters</option>
-            {chapters.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="min-w-0 space-y-6">
-          <span className="block">Stage</span>
-          <select
-            name="stage"
-            aria-label="Stage"
-            className={control}
-            value={query.stage ?? ""}
-            onChange={apply}
+            <label className="block min-w-0 space-y-6">
+              <span className="block">Chapter</span>
+              <select
+                name="chapter_id"
+                aria-label="Chapter"
+                className={control}
+                value={query.chapter_id ?? ""}
+                onChange={apply}
+              >
+                <option value="">All chapters</option>
+                {chapters.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block min-w-0 space-y-6">
+              <span className="block">Stage</span>
+              <select
+                name="stage"
+                aria-label="Stage"
+                className={control}
+                value={query.stage ?? ""}
+                onChange={apply}
+              >
+                <option value="">All stages</option>
+                {stages.map((s) => (
+                  <option key={s} value={s}>
+                    {s[0].toUpperCase() + s.slice(1)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block min-w-0 space-y-6">
+              <span className="block">Project length</span>
+              <select
+                name="project_length"
+                aria-label="Project length"
+                className={control}
+                value={query.project_length ?? ""}
+                onChange={apply}
+              >
+                <option value="">All lengths</option>
+                {Object.entries(projectLengthLabels).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block min-w-0 space-y-6">
+              <span className="block">Impact area</span>
+              <select
+                name="impact_area"
+                aria-label="Impact area"
+                className={control}
+                value={query.impact_area ?? ""}
+                onChange={apply}
+              >
+                <option value="">All impact areas</option>
+                {[
+                  ...new Set([
+                    ...impactAreas,
+                    ...(query.impact_area ? [query.impact_area] : []),
+                  ]),
+                ]
+                  .sort()
+                  .map((area) => (
+                    <option key={area} value={area}>
+                      {area}
+                    </option>
+                  ))}
+              </select>
+            </label>
+
+            <button type="submit" className="btn min-h-44 w-full">
+              Apply filters
+            </button>
+          </div>
+        </details>
+        <details name="project-toolbar" className="group sm:relative">
+          <summary className="group rounded-4 bg-blue-2 hover:bg-blue-1 focus-visible:outline-focus flex min-h-44 min-w-100 cursor-pointer list-none items-center justify-between gap-12 px-10 text-white focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+            Sort{" "}
+            <ChevronDown
+              aria-hidden="true"
+              size={16}
+              className="transition-transform group-open:rotate-180"
+            />
+          </summary>
+          <div
+            className="border-separator bg-root rounded-6 absolute inset-x-0 top-[calc(100%+8px)] z-30 space-y-16 border p-16 shadow-lg sm:inset-x-auto sm:right-0 sm:w-256"
+            aria-label="Project sorting"
           >
-            <option value="">All stages</option>
-            {stages.map((s) => (
-              <option key={s} value={s}>
-                {s[0].toUpperCase() + s.slice(1)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="min-w-0 space-y-6">
-          <span className="block">Project length</span>
-          <select
-            name="project_length"
-            aria-label="Project length"
-            className={control}
-            value={query.project_length ?? ""}
-            onChange={apply}
-          >
-            <option value="">All lengths</option>
-            {Object.entries(projectLengthLabels).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="min-w-0 space-y-6">
-          <span className="block">Impact area</span>
-          <select
-            name="impact_area"
-            aria-label="Impact area"
-            className={control}
-            value={query.impact_area ?? ""}
-            onChange={apply}
-          >
-            <option value="">All impact areas</option>
-            {[
-              ...new Set([
-                ...impactAreas,
-                ...(query.impact_area ? [query.impact_area] : []),
-              ]),
-            ]
-              .sort()
-              .map((area) => (
-                <option key={area} value={area}>
-                  {area}
-                </option>
-              ))}
-          </select>
-        </label>
-        <label className="min-w-0 space-y-6">
-          <span className="block">Sort projects</span>
-          <select
-            name="sort"
-            aria-label="Sort projects"
-            className={control}
-            value={query.sort}
-            onChange={apply}
-          >
-            {Object.entries(projectSortLabels).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+            <label className="block min-w-0 space-y-6">
+              <span className="block">Sort projects</span>
+              <select
+                name="sort"
+                aria-label="Sort projects"
+                className={control}
+                value={query.sort}
+                onChange={apply}
+              >
+                {Object.entries(projectSortLabels).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </details>
         <input type="hidden" name="page_size" value={query.page_size} />
-        <button type="submit" className="btn min-h-44 self-end">
-          Apply filters
-        </button>
       </form>
-      <p role="status" aria-live="polite" className="text-gray-3 min-h-20">
+      <p
+        role="status"
+        aria-live="polite"
+        className={pending ? "text-gray-3" : "sr-only"}
+      >
         {pending ? "Updating projects…" : ""}
       </p>
       {!!chips.length && (

@@ -50,7 +50,7 @@ export default async function ProjectsPage({
     notFound();
   return (
     <div className="flex h-full flex-col pt-32">
-      <header className="flex flex-wrap items-center justify-between gap-12 px-16 py-12 sm:px-32">
+      <header className="border-separator mx-16 flex flex-wrap items-center justify-between gap-12 border-b py-12 sm:mx-32">
         <h1>Project Directory</h1>
         {canProjectAction(user, "create", user.chapterId ?? undefined) && (
           <Link href="/projects/new" className="btn btn-high-contrast min-h-44">

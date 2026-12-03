@@ -15,10 +15,11 @@ export function projectThumbnail(
   media: string[],
   partnerPhoto: string | null | undefined
 ): string | null {
-  const preview = media.find(
-    (url) =>
-      /\.(png|jpe?g|webp|gif|avif)(?:[?#]|$)/i.test(url) &&
-      projectUrl(url, true)
-  );
+  // Prefer a file that is clearly an image; otherwise any media that isn't a
+  // video, since image CDN links often have no file extension.
+  const safe = media.filter((url) => projectUrl(url, true));
+  const preview =
+    safe.find((url) => /\.(png|jpe?g|webp|gif|avif)(?:[?#]|$)/i.test(url)) ??
+    safe.find((url) => !/\.(mp4|webm|mov)(?:[?#]|$)/i.test(url));
   return projectUrl(preview || partnerPhoto, true);
 }

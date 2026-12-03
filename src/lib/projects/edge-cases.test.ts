@@ -29,6 +29,15 @@ describe("archive edge-case input boundaries", () => {
       projectThumbnail([], "/api/projects/project/media/logo.png")
     ).toContain("logo.png");
     expect(projectThumbnail([], "javascript:alert(1)")).toBeNull();
+    expect(
+      projectThumbnail(
+        [
+          "https://example.org/demo.mp4",
+          "https://images.example.org/photo-1?w=800",
+        ],
+        null
+      )
+    ).toBe("https://images.example.org/photo-1?w=800");
   });
   it("accepts only whitelisted sort values and treats the empty chapter option as all chapters", () => {
     expect(projectListQuery.parse({ chapter_id: "" })).toEqual({

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" width="560" height="200" role="img" aria-label="Second Stitch clothing bank">
+  <rect width="560" height="200" fill="#ffffff"/>
+  <rect x="32" y="32" width="136" height="136" rx="30" fill="#A23E6E"/>
+  <g transform="translate(58 58) scale(3.5)" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></g>
+  <text x="196" y="98" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="36" font-weight="700" fill="#A23E6E">Second Stitch</text>
+  <rect x="198" y="114" width="44" height="4" rx="2" fill="#A23E6E" opacity="0.35"/>
+  <text x="196" y="146" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" letter-spacing="3.2" fill="#233344">CLOTHING BANK</text>
+</svg>

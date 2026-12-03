@@ -71,7 +71,7 @@ export function DeleteProject({
       <AlertDialog.Trigger
         type="button"
         disabled={disabled}
-        className="btn text-red"
+        className="btn btn-x btn-x-outline text-red h-41 px-16"
       >
         Delete Project
       </AlertDialog.Trigger>
@@ -79,12 +79,12 @@ export function DeleteProject({
         <AlertDialog.Backdrop className="fixed inset-0 z-40 bg-black/40" />
         <AlertDialog.Popup
           initialFocus={cancel}
-          className="border-separator bg-root rounded-6 fixed top-1/2 left-1/2 z-50 w-[min(480px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 space-y-20 border p-24 shadow-xl"
+          className="border-x-line bg-x-card text-x-ink fixed top-1/2 left-1/2 z-50 w-[min(480px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 space-y-20 rounded-[7px] border p-24 shadow-xl"
         >
-          <AlertDialog.Title className="text-xl">
+          <AlertDialog.Title className="text-x-navy text-[21px] font-[700]">
             Delete project?
           </AlertDialog.Title>
-          <AlertDialog.Description className="text-gray-2">
+          <AlertDialog.Description className="text-x-ink text-[14px] leading-[19px]">
             Permanently delete “{name || "Untitled project"}”, including its
             drafts, team roster, resource links and uploaded media. This cannot
             be undone.
@@ -99,7 +99,7 @@ export function DeleteProject({
               ref={cancel}
               type="button"
               disabled={pending}
-              className="btn"
+              className="btn btn-x h-36 px-14"
             >
               Cancel
             </AlertDialog.Close>

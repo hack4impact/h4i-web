@@ -170,12 +170,18 @@ it("covers project browsing, mobile keyboard use and Lead/Admin publishing", asy
     // would before reaching the chips underneath.
     await p.keyboard.press("Escape");
     await p.getByRole("link", { name: "Clear filters", exact: true }).click();
+    // Search runs on Enter, so let the clear finish before typing a new one.
+    await p.waitForFunction(() => !location.search.includes("chapter_id"));
+    await p
+      .getByText("Updating projects…", { exact: true })
+      .waitFor({ state: "hidden" });
     await p
       .getByRole("combobox", {
         name: "Search projects or chapters",
         exact: true,
       })
       .fill(prefix + " Alpha");
+    await p.keyboard.press("Enter");
     await settle(p, { q: prefix + " Alpha" });
     await region
       .getByRole("status")
@@ -186,6 +192,7 @@ it("covers project browsing, mobile keyboard use and Lead/Admin publishing", asy
       exact: true,
     });
     await search.fill(prefix + " Chapter");
+    await search.press("Enter");
     await settle(p, { q: prefix + " Chapter" });
     await region
       .getByRole("status")
@@ -201,6 +208,7 @@ it("covers project browsing, mobile keyboard use and Lead/Admin publishing", asy
         )
     );
     await search.fill(prefix + " Missing");
+    await search.press("Enter");
     await settle(p, { q: prefix + " Missing" });
     await p
       .getByRole("heading", {

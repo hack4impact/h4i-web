@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" width="560" height="200" role="img" aria-label="Lakeside Access alliance">
+  <rect width="560" height="200" fill="#ffffff"/>
+  <rect x="32" y="32" width="136" height="136" rx="30" fill="#1F6FB2"/>
+  <g transform="translate(58 58) scale(3.5)" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="4" r="1"/><path d="m18 19 1-7-6 1"/><path d="m5 8 3-3 5.5 3-2.36 3.5"/><path d="M4.24 14.5a5 5 0 0 0 6.88 6"/><path d="M13.76 17.5a5 5 0 0 0-6.88-6"/></g>
+  <text x="196" y="98" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="36" font-weight="700" fill="#1F6FB2">Lakeside Access</text>
+  <rect x="198" y="114" width="44" height="4" rx="2" fill="#1F6FB2" opacity="0.35"/>
+  <text x="196" y="146" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" letter-spacing="3.2" fill="#233344">ALLIANCE</text>
+</svg>

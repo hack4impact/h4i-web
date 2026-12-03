@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import {
@@ -27,8 +27,6 @@ import type {
   ListingsQuery,
 } from "@/lib/sourced-projects/listings-api";
 
-const SEARCH_DEBOUNCE_MS = 300;
-
 type QueryKey = keyof typeof SEARCH_PARAMS;
 
 // Search bar and filter panel. Each change replaces the URL, and the page
@@ -43,7 +41,6 @@ export function ListingFilters({
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
-  const debounce = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const urlSearch = query.search ?? "";
   const [search, setSearch] = useState(urlSearch);
@@ -51,7 +48,7 @@ export function ListingFilters({
   const [lastPushedSearch, setLastPushedSearch] = useState(urlSearch);
 
   // The URL changed without us (back button, a link): show its search. Our own
-  // debounced pushes are skipped so a late response can't undo newer typing.
+  // pushes are skipped so a late response can't undo newer typing.
   if (urlSearch !== knownUrlSearch) {
     setKnownUrlSearch(urlSearch);
     if (urlSearch !== lastPushedSearch) setSearch(urlSearch);
@@ -84,23 +81,20 @@ export function ListingFilters({
     );
   }
 
+  // Searching waits for Enter, so results don't jump while someone is still
+  // typing. Emptying the box (or its clear button) shows everything again
+  // right away.
   function changeSearch(value: string) {
     setSearch(value);
-    clearTimeout(debounce.current);
-    debounce.current = setTimeout(
-      () => navigate({ search: value.trim() }),
-      SEARCH_DEBOUNCE_MS
-    );
+    if (!value && urlSearch) navigate({ search: "" });
   }
 
   function submitSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    clearTimeout(debounce.current);
     navigate({ search: search.trim() });
   }
 
   function clearAll() {
-    clearTimeout(debounce.current);
     setSearch("");
     navigate({ search: "", status: "", causeArea: "", sourcingChapterId: "" });
   }
@@ -148,6 +142,7 @@ export function ListingFilters({
                 onValueChange={changeSearch}
                 maxLength={MAX_SEARCH_LENGTH}
                 placeholder="Search projects, nonprofits, chapters..."
+                enterKeyHint="search"
                 className="border-x-ink bg-x-card text-x-ink placeholder:text-x-ink/60 h-41 rounded-[7px] border pl-36 text-[14px] outline-none"
               />
             </div>

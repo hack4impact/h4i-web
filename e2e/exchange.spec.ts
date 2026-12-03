@@ -112,7 +112,12 @@ test("a member finds it, but the client contact is locked", async ({
 }) => {
   const page = await signIn(browser, USERS.uiucMember);
   await page.goto("/exchange");
-  await page.getByRole("searchbox", { name: "Search projects" }).fill(token);
+  const search = page.getByRole("searchbox", { name: "Search projects" });
+  await search.fill(token);
+  // Search waits for Enter rather than updating on every keystroke.
+  await page.waitForTimeout(500);
+  await expect(page).not.toHaveURL(new RegExp(`q=${token}`));
+  await search.press("Enter");
   await expect(page).toHaveURL(new RegExp(`q=${token}`));
   await page.getByRole("link", { name: new RegExp(title) }).click();
 

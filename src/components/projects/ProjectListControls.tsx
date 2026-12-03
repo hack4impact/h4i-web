@@ -12,7 +12,13 @@ import {
 } from "@/lib/projects/sort";
 import { stages } from "@/lib/projects/validation";
 const control =
-  "border-separator bg-control min-h-44 w-full rounded-4 border px-8 focus-visible:outline-2 focus-visible:outline-focus";
+  "border-x-line bg-x-card text-x-ink min-h-44 w-full rounded-[7px] border px-8 text-[14px] focus-visible:outline-2 focus-visible:outline-focus";
+// White button with the ink border, like the Exchange's Filters button.
+const toolbarButton =
+  "group btn btn-x btn-x-outline flex min-h-44 cursor-pointer list-none items-center justify-between gap-12 px-12 [&::-webkit-details-marker]:hidden";
+const panel =
+  "border-x-line bg-x-card text-x-ink absolute inset-x-0 top-[calc(100%+8px)] z-30 space-y-16 rounded-[7px] border p-16 shadow-[0_8px_24px_rgba(35,51,68,0.14)] sm:inset-x-auto sm:right-0";
+const panelLabel = "block text-[12px] font-semibold";
 
 export function ProjectListControls({
   query,
@@ -28,13 +34,6 @@ export function ProjectListControls({
   const form = useRef<HTMLFormElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const restoreFocus = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    []
-  );
   useEffect(() => {
     if (search.current && document.activeElement !== search.current)
       search.current.value = query.q ?? "";
@@ -60,7 +59,6 @@ export function ProjectListControls({
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, []);
   function apply() {
-    if (timer.current) clearTimeout(timer.current);
     if (!form.current) return;
     const values = Object.fromEntries(new FormData(form.current)) as Record<
       string,
@@ -126,7 +124,7 @@ export function ProjectListControls({
           <Search
             aria-hidden="true"
             size={16}
-            className="text-gray-2 pointer-events-none absolute top-1/2 left-12 -translate-y-1/2"
+            className="text-x-ink pointer-events-none absolute top-1/2 left-12 -translate-y-1/2"
           />
           <input
             ref={search}
@@ -137,11 +135,14 @@ export function ProjectListControls({
             maxLength={200}
             list="project-chapter-suggestions"
             aria-describedby="project-search-help"
-            className="border-separator bg-root rounded-4 focus-visible:outline-focus min-h-44 w-full border pr-8 pl-36 focus-visible:outline-2"
-            placeholder="Search"
-            onChange={() => {
-              if (timer.current) clearTimeout(timer.current);
-              timer.current = setTimeout(apply, 350);
+            className="border-x-ink bg-x-card text-x-ink focus-visible:outline-focus placeholder:text-x-ink/60 min-h-44 w-full rounded-[7px] border pr-8 pl-36 text-[14px] focus-visible:outline-2"
+            placeholder="Search projects, partners, chapters..."
+            enterKeyHint="search"
+            // Searching waits for Enter (which submits the form), so results
+            // don't jump while someone is still typing. Emptying the box shows
+            // everything again right away.
+            onChange={(event) => {
+              if (!event.currentTarget.value && query.q) apply();
             }}
           />
           <datalist id="project-chapter-suggestions">
@@ -150,12 +151,12 @@ export function ProjectListControls({
             ))}
           </datalist>
           <span id="project-search-help" className="sr-only">
-            Results update as you type. Chapter names are suggested; you can
-            also select a chapter in Filter.
+            Press Enter to search. Chapter names are suggested; you can also
+            select a chapter in Filter.
           </span>
         </label>
         <details name="project-toolbar" className="group sm:relative">
-          <summary className="group rounded-4 bg-blue-2 hover:bg-blue-1 focus-visible:outline-focus flex min-h-44 cursor-pointer list-none items-center justify-between gap-12 px-10 text-white focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+          <summary className={`${toolbarButton} min-w-104`}>
             Filter{" "}
             <ChevronDown
               aria-hidden="true"
@@ -163,12 +164,9 @@ export function ProjectListControls({
               className="transition-transform group-open:rotate-180"
             />
           </summary>
-          <div
-            className="border-separator bg-root rounded-6 absolute inset-x-0 top-[calc(100%+8px)] z-30 space-y-16 border p-16 shadow-lg sm:inset-x-auto sm:right-0 sm:w-320"
-            aria-label="Project filters"
-          >
+          <div className={`${panel} sm:w-320`} aria-label="Project filters">
             <label className="block min-w-0 space-y-6">
-              <span className="block">Chapter</span>
+              <span className={panelLabel}>Chapter</span>
               <select
                 name="chapter_id"
                 aria-label="Chapter"
@@ -185,7 +183,7 @@ export function ProjectListControls({
               </select>
             </label>
             <label className="block min-w-0 space-y-6">
-              <span className="block">Stage</span>
+              <span className={panelLabel}>Stage</span>
               <select
                 name="stage"
                 aria-label="Stage"
@@ -202,7 +200,7 @@ export function ProjectListControls({
               </select>
             </label>
             <label className="block min-w-0 space-y-6">
-              <span className="block">Project length</span>
+              <span className={panelLabel}>Project length</span>
               <select
                 name="project_length"
                 aria-label="Project length"
@@ -219,7 +217,7 @@ export function ProjectListControls({
               </select>
             </label>
             <label className="block min-w-0 space-y-6">
-              <span className="block">Impact area</span>
+              <span className={panelLabel}>Impact area</span>
               <select
                 name="impact_area"
                 aria-label="Impact area"
@@ -243,13 +241,13 @@ export function ProjectListControls({
               </select>
             </label>
 
-            <button type="submit" className="btn min-h-44 w-full">
+            <button type="submit" className="btn btn-brand min-h-44 w-full">
               Apply filters
             </button>
           </div>
         </details>
         <details name="project-toolbar" className="group sm:relative">
-          <summary className="group rounded-4 bg-blue-2 hover:bg-blue-1 focus-visible:outline-focus flex min-h-44 min-w-100 cursor-pointer list-none items-center justify-between gap-12 px-10 text-white focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+          <summary className={`${toolbarButton} min-w-104`}>
             Sort{" "}
             <ChevronDown
               aria-hidden="true"
@@ -257,12 +255,9 @@ export function ProjectListControls({
               className="transition-transform group-open:rotate-180"
             />
           </summary>
-          <div
-            className="border-separator bg-root rounded-6 absolute inset-x-0 top-[calc(100%+8px)] z-30 space-y-16 border p-16 shadow-lg sm:inset-x-auto sm:right-0 sm:w-256"
-            aria-label="Project sorting"
-          >
+          <div className={`${panel} sm:w-256`} aria-label="Project sorting">
             <label className="block min-w-0 space-y-6">
-              <span className="block">Sort projects</span>
+              <span className={panelLabel}>Sort projects</span>
               <select
                 name="sort"
                 aria-label="Sort projects"
@@ -284,7 +279,7 @@ export function ProjectListControls({
       <p
         role="status"
         aria-live="polite"
-        className={pending ? "text-gray-3" : "sr-only"}
+        className={pending ? "text-x-ink/70 text-[13px]" : "sr-only"}
       >
         {pending ? "Updating projects…" : ""}
       </p>
@@ -297,11 +292,10 @@ export function ProjectListControls({
             <Link
               key={chip.key}
               href={projectsUrl({ ...query, [chip.key]: undefined, page: 1 })}
-              className="btn min-h-44 max-w-full break-words"
+              className="bg-x-sky text-x-skill-fg inline-flex min-h-44 max-w-full items-center rounded-[7px] px-12 text-[13px] font-semibold break-words hover:brightness-95"
               aria-label={`Remove ${chip.label}`}
               onClick={() => {
                 restoreFocus.current = true;
-                if (timer.current) clearTimeout(timer.current);
               }}
             >
               {chip.label} ×
@@ -309,10 +303,9 @@ export function ProjectListControls({
           ))}
           <Link
             href={projectsUrl({ sort: query.sort, page_size: query.page_size })}
-            className="btn min-h-44"
+            className="text-x-navy inline-flex min-h-44 items-center px-8 text-[13px] underline-offset-2 hover:underline"
             onClick={() => {
               restoreFocus.current = true;
-              if (timer.current) clearTimeout(timer.current);
             }}
           >
             Clear filters

@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useProjectDraft } from "./useProjectDraft";
 import { MemberPicker, PartnerPicker } from "./ReferencePickers";
 import type { MemberReference } from "@/lib/projects/references";
+import { ExchangePage } from "@/components/exchange/ExchangeShell";
 import { Button } from "@/components/ui/Button";
 import {
   draftErrors,
@@ -43,7 +44,7 @@ const labels: Record<string, string> = {
   teamMembers: "Team members",
   solutionDescription: "Solution",
   resourceLinks: "Resource links",
-  demoMedia: "Demo media",
+  demoMedia: "Photos and videos",
 };
 function fieldLabel(field: string) {
   const parts = field.split(".");
@@ -73,7 +74,10 @@ function Field({
 }) {
   return (
     <div className="space-y-6">
-      <label htmlFor={fieldId(name)} className="block">
+      <label
+        htmlFor={fieldId(name)}
+        className="text-x-ink block text-[13px] font-semibold"
+      >
         {label}
         {required && (
           <span className="text-red ml-4" title="Required to publish">
@@ -105,9 +109,12 @@ function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`rounded-6 scroll-mt-16 space-y-20 border p-20 sm:p-24 ${Object.keys(errors).some((field) => errorSection(field) === Number(id.slice(-1))) ? "border-red" : "border-separator"}`}
+      className={`bg-x-card scroll-mt-16 space-y-20 rounded-[7px] border p-20 sm:p-24 ${Object.keys(errors).some((field) => errorSection(field) === Number(id.slice(-1))) ? "border-red" : "border-x-line"}`}
     >
-      <h2 id={`${id}-title`} className="text-xl">
+      <h2
+        id={`${id}-title`}
+        className="text-x-navy text-[21px] leading-[25px] font-[700] tracking-[-0.41px]"
+      >
         {title}
       </h2>
       {children}
@@ -146,7 +153,7 @@ function Tags({
           <button
             key={tag}
             type="button"
-            className="border-separator bg-panel rounded-4 border px-8 py-4"
+            className="bg-x-sky text-x-skill-fg rounded-[7px] px-8 py-4 text-[12px] font-semibold"
             aria-label={`Remove ${tag}`}
             disabled={disabled}
             onClick={() => onChange(value.filter((item) => item !== tag))}
@@ -386,8 +393,10 @@ export function ProjectForm({
   ];
   if (!chapters.length)
     return (
-      <div className="space-y-16 p-32">
-        <h1>Chapter assignment needed</h1>
+      <ExchangePage className="space-y-16">
+        <h1 className="font-display text-x-navy text-[40px] font-[700] italic">
+          Chapter assignment needed
+        </h1>
         <p>
           A National Admin must assign you a chapter before you can add
           projects.
@@ -399,31 +408,31 @@ export function ProjectForm({
         >
           Back to projects
         </Link>
-      </div>
+      </ExchangePage>
     );
   return (
-    <div className="h-full overflow-y-auto">
+    <ExchangePage className="max-w-[1100px]">
       <form
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
           void save(false);
         }}
-        className="mx-auto max-w-1100 space-y-24 px-16 py-24 sm:px-32"
+        className="space-y-24"
       >
-        <header className="flex flex-wrap items-center justify-between gap-16">
+        <header className="flex flex-wrap items-end justify-between gap-16">
           <div>
             <Link
               href="/projects"
               onClick={(event) => void leave(event)}
-              className="text-gray-2 underline"
+              className="text-x-ink hover:text-x-navy text-[13px]"
             >
               ← Back to projects
             </Link>
-            <h1 className="mt-12">
+            <h1 className="font-display text-x-navy mt-16 text-[40px] leading-[1.1] font-[700] italic md:text-[48px]">
               {projectId ? "Edit Project" : "Add Project"}
             </h1>
-            <p className="text-gray-3 mt-6">
+            <p className="text-x-ink mt-8 text-[14px]">
               {isDraft ? "Draft" : "Published project"} · Fields marked * are
               required to publish. Partial drafts can be saved.
             </p>
@@ -442,12 +451,18 @@ export function ProjectForm({
                 }}
               />
             )}
-            <Button type="submit" disabled={locked}>
+            <Button
+              type="submit"
+              variant="x"
+              className="h-41 px-16"
+              disabled={locked}
+            >
               Save Draft
             </Button>
             <Button
               type="button"
-              variant="high-contrast"
+              variant="brand"
+              className="h-41 px-16"
               disabled={locked}
               onClick={() => void save(true)}
             >
@@ -533,14 +548,16 @@ export function ProjectForm({
               </Field>
             </div>
             <fieldset className="space-y-8">
-              <legend className="mb-8">Project stage</legend>
+              <legend className="text-x-ink mb-8 text-[13px] font-semibold">
+                Project stage
+              </legend>
               <ol className="grid grid-cols-2 gap-8 sm:grid-cols-4">
                 {stages.map((stage, index) => (
                   <li key={stage}>
                     <button
                       type="button"
                       aria-pressed={value.stage === stage}
-                      className={`rounded-4 focus-visible:outline-focus w-full border px-12 py-10 text-left focus-visible:outline-2 ${value.stage === stage ? "border-blue-3 bg-panel" : "border-separator"}`}
+                      className={`rounded-4 focus-visible:outline-focus w-full border px-12 py-10 text-left focus-visible:outline-2 ${value.stage === stage ? "bg-x-sky border-(--color-x-blue)" : "border-x-line bg-x-card"}`}
                       onClick={() => update("stage", stage)}
                     >
                       <span className="text-gray-3 mr-8">{index + 1}</span>
@@ -631,7 +648,7 @@ export function ProjectForm({
             </Field>
             <Field
               name="nonprofitPartnerPhoto"
-              label="Partner photo (optional)"
+              label="Partner logo or photo (optional)"
               error={errors.nonprofitPartnerPhoto}
             >
               <input
@@ -842,7 +859,7 @@ export function ProjectForm({
             </Field>
             <Field
               name="demoMedia"
-              label="Demo photos and videos"
+              label="Photos and videos"
               error={errors.demoMedia}
             >
               <input
@@ -872,7 +889,7 @@ export function ProjectForm({
                       src={url}
                       controls
                       preload="metadata"
-                      aria-label={`Demo video ${index + 1}`}
+                      aria-label={`Project video ${index + 1}`}
                       className="bg-panel h-100 w-160 object-contain"
                     />
                   ) : (
@@ -1013,7 +1030,7 @@ export function ProjectForm({
             </div>
           </Section>
         </fieldset>
-        <footer className="border-separator flex flex-wrap items-center justify-between gap-12 border-t pt-20">
+        <footer className="border-x-line flex flex-wrap items-center justify-between gap-12 border-t pt-20">
           <Link
             href="/projects"
             onClick={(event) => void leave(event)}
@@ -1022,12 +1039,18 @@ export function ProjectForm({
             Back to projects
           </Link>
           <div className="flex flex-wrap gap-8">
-            <Button type="submit" disabled={locked}>
+            <Button
+              type="submit"
+              variant="x"
+              className="h-41 px-16"
+              disabled={locked}
+            >
               Save Draft
             </Button>
             <Button
               type="button"
-              variant="high-contrast"
+              variant="brand"
+              className="h-41 px-16"
               disabled={locked}
               onClick={() => void save(true)}
             >
@@ -1036,7 +1059,7 @@ export function ProjectForm({
           </div>
         </footer>
       </form>
-    </div>
+    </ExchangePage>
   );
 }
 function MediaPreview({ src, index }: { src: string; index: number }) {
@@ -1046,7 +1069,7 @@ function MediaPreview({ src, index }: { src: string; index: number }) {
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
-      alt={index < 0 ? "Partner photo" : `Demo photo ${index + 1}`}
+      alt={index < 0 ? "Partner logo" : `Project photo ${index + 1}`}
       loading="lazy"
       className="bg-panel h-100 w-160 object-contain"
       onError={() => setFailed(true)}

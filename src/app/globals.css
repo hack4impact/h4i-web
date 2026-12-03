@@ -556,3 +556,21 @@
   :is(input:not([type="search"], [type="checkbox"], [type="radio"]), select) {
   height: 36px;
 }
+
+/* Selects drop the browser's native look for the design's: ink text, a
+   chevron inset 12px from the edge, and room so long options don't run under
+   it. The chevron is a mid grey so it reads in both themes. */
+.x-form select {
+  appearance: none;
+  padding-inline: 12px 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a8797' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.x-form select:hover {
+  border-color: var(--color-x-ink);
+}

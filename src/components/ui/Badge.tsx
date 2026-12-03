@@ -1,7 +1,12 @@
 import { cn } from "@/lib/utils";
 
 export type BadgeColor =
-  "blue" | "purple" | "pink" | "orange" | "green" | "grey";
+  | "blue"
+  | "purple"
+  | "pink"
+  | "orange"
+  | "green"
+  | "grey";
 
 const colorClasses: Record<BadgeColor, string> = {
   blue: "bg-(--badge-blue-bg) text-(--badge-blue-fg)",

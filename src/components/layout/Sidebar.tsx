@@ -10,7 +10,7 @@ import {
   FolderOpen,
   Users,
   Contact,
-  ScrollText,
+  UserCheck,
   ChevronDown,
   Compass,
   Inbox,
@@ -176,9 +176,9 @@ export function Sidebar({ user }: { user: SidebarUser }) {
           />
           {showDirectoryAudit ? (
             <NavItem
-              href="/admin/directory-audit"
-              label="Directory audit"
-              icon={<ScrollText size={15} strokeWidth={1.5} />}
+              href="/admin/members"
+              label="Member review"
+              icon={<UserCheck size={15} strokeWidth={1.5} />}
             />
           ) : null}
           <NavItem

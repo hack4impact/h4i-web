@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
+import { POSITION_LABELS } from "@/lib/directory/labels";
 import { DIRECTORY_POSITIONS } from "@/lib/directory/role-mappings";
 import { clampDirectorySearchPage } from "@/lib/directory/search-where";
 import {
@@ -42,185 +45,196 @@ export function DirectorySearchControls({
     router.push(next ? `/members?${next}` : "/members");
   }
 
+  const activeFilters = [
+    params.chapterId,
+    params.position,
+    params.graduationYear,
+    params.major,
+    params.location,
+    params.skills?.length,
+    params.interests?.length,
+    params.kind !== "all" ? params.kind : null,
+  ].filter(Boolean).length;
+  const field = "flex min-w-0 flex-col gap-6";
+  const fieldLabel = "text-x-ink text-[12px] font-semibold";
+
   return (
-    <div className="flex flex-col gap-16">
+    <div className="flex flex-col gap-14">
       <form
         method="get"
         action="/members"
-        className="border-separator flex flex-wrap items-end gap-12 border-b pb-16"
+        aria-label="Search the directory"
+        className="relative flex flex-wrap items-center gap-10"
       >
-        <label className="flex min-w-200 flex-1 flex-col gap-4">
-          <span className="text-gray-3 text-sm">Search</span>
+        <label className="relative min-w-0 basis-full sm:flex-1 sm:basis-0">
+          <span className="sr-only">Search the directory</span>
+          <Search
+            aria-hidden="true"
+            size={16}
+            className="text-x-ink pointer-events-none absolute top-1/2 left-12 -translate-y-1/2"
+          />
           <input
             name="q"
             type="search"
+            enterKeyHint="search"
             defaultValue={params.q ?? ""}
-            placeholder="Name, bio, major, location…"
+            placeholder="Search names, majors, skills, locations..."
             maxLength={120}
-            className="border-separator bg-panel rounded-4 h-32 border px-10 text-lg"
+            className="border-x-ink bg-x-card text-x-ink placeholder:text-x-ink/60 focus-visible:outline-focus h-41 w-full rounded-[7px] border pr-8 pl-36 text-[14px] focus-visible:outline-2"
           />
         </label>
 
-        <label className="flex w-180 flex-col gap-4">
-          <span className="text-gray-3 text-sm">Chapter</span>
-          <select
-            name="chapterId"
-            defaultValue={params.chapterId ?? ""}
-            className="border-separator bg-panel rounded-4 h-32 border px-8 text-lg"
-          >
-            <option value="">All chapters</option>
-            {chapters.map((chapter) => (
-              <option key={chapter.id} value={chapter.id}>
-                {chapter.name}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="flex w-160 flex-col gap-4">
-          <span className="text-gray-3 text-sm">Role</span>
-          <select
-            name="position"
-            defaultValue={params.position ?? ""}
-            className="border-separator bg-panel rounded-4 h-32 border px-8 text-lg"
-          >
-            <option value="">All roles</option>
-            {DIRECTORY_POSITIONS.map((position) => (
-              <option key={position} value={position}>
-                {position}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="flex w-140 flex-col gap-4">
-          <span className="text-gray-3 text-sm">Grad year</span>
-          <input
-            name="graduationYear"
-            type="number"
-            inputMode="numeric"
-            defaultValue={params.graduationYear ?? ""}
-            placeholder="e.g. 2026"
-            className="border-separator bg-panel rounded-4 h-32 border px-10 text-lg"
-          />
-        </label>
-
-        <label className="flex w-160 flex-col gap-4">
-          <span className="text-gray-3 text-sm">Major</span>
-          <input
-            name="major"
-            type="search"
-            defaultValue={params.major ?? ""}
-            placeholder="e.g. Information"
-            maxLength={120}
-            className="border-separator bg-panel rounded-4 h-32 border px-10 text-lg"
-          />
-        </label>
-
-        <label className="flex w-160 flex-col gap-4">
-          <span className="text-gray-3 text-sm">Location</span>
-          <input
-            name="location"
-            type="search"
-            defaultValue={params.location ?? ""}
-            placeholder="e.g. Ithaca"
-            maxLength={120}
-            className="border-separator bg-panel rounded-4 h-32 border px-10 text-lg"
-          />
-        </label>
-
-        {/*
-          Comma-separated rather than a tag widget: this is a plain GET form, and
-          a native input cannot submit a repeated key. The parser accepts both
-          spellings, so a pasted ?skills=a&skills=b URL still works.
-        */}
-        <label className="flex w-180 flex-col gap-4">
-          <span className="text-gray-3 text-sm">Skills (all of)</span>
-          <input
-            name="skills"
-            type="search"
-            defaultValue={(params.skills ?? []).join(", ")}
-            placeholder="e.g. React, Go"
-            maxLength={120}
-            className="border-separator bg-panel rounded-4 h-32 border px-10 text-lg"
-          />
-        </label>
-
-        <label className="flex w-180 flex-col gap-4">
-          <span className="text-gray-3 text-sm">Interests (all of)</span>
-          <input
-            name="interests"
-            type="search"
-            defaultValue={(params.interests ?? []).join(", ")}
-            placeholder="e.g. Civic tech"
-            maxLength={120}
-            className="border-separator bg-panel rounded-4 h-32 border px-10 text-lg"
-          />
-        </label>
-
-        <label className="flex w-140 flex-col gap-4">
-          <span className="text-gray-3 text-sm">Kind</span>
-          <select
-            name="kind"
-            defaultValue={params.kind}
-            className="border-separator bg-panel rounded-4 h-32 border px-8 text-lg"
-          >
-            {DIRECTORY_SEARCH_KINDS.map((kind) => (
-              <option key={kind} value={kind}>
-                {kind === "all"
-                  ? "Members + alumni"
-                  : kind === "member"
-                    ? "Members"
-                    : "Alumni"}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="flex w-160 flex-col gap-4">
-          <span className="text-gray-3 text-sm">Sort</span>
-          <select
-            name="sort"
-            defaultValue={params.sort}
-            className="border-separator bg-panel rounded-4 h-32 border px-8 text-lg"
-          >
-            {DIRECTORY_SEARCH_SORTS.map((sort) => (
-              <option key={sort} value={sort}>
-                {sort === "name" ? "Name" : "Graduation year"}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="flex w-120 flex-col gap-4">
-          <span className="text-gray-3 text-sm">Order</span>
-          <select
-            name="order"
-            defaultValue={params.order}
-            className="border-separator bg-panel rounded-4 h-32 border px-8 text-lg"
-          >
-            {DIRECTORY_SEARCH_ORDERS.map((order) => (
-              <option key={order} value={order}>
-                {order === "asc" ? "Ascending" : "Descending"}
-              </option>
-            ))}
-          </select>
-        </label>
+        <details className="group sm:relative">
+          <summary className="group btn btn-x btn-x-outline flex h-41 min-w-104 cursor-pointer list-none items-center justify-between gap-10 px-12 [&::-webkit-details-marker]:hidden">
+            <span className="flex items-center gap-6">
+              <SlidersHorizontal size={14} aria-hidden="true" />
+              Filters
+              {activeFilters > 0 && (
+                <span className="bg-x-sky text-x-navy rounded-full px-6 text-[12px] font-semibold">
+                  {activeFilters}
+                </span>
+              )}
+            </span>
+            <ChevronDown
+              aria-hidden="true"
+              size={15}
+              className="transition-transform group-open:rotate-180"
+            />
+          </summary>
+          <div className="border-x-line bg-x-card text-x-ink absolute inset-x-0 top-[calc(100%+8px)] z-30 grid grid-cols-1 gap-14 rounded-[7px] border p-16 shadow-[0_8px_24px_rgba(35,51,68,0.14)] sm:inset-x-auto sm:right-0 sm:w-[min(560px,calc(100vw-48px))] sm:grid-cols-2">
+            <label className={field}>
+              <span className={fieldLabel}>Chapter</span>
+              <select name="chapterId" defaultValue={params.chapterId ?? ""}>
+                <option value="">All chapters</option>
+                {chapters.map((chapter) => (
+                  <option key={chapter.id} value={chapter.id}>
+                    {chapter.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={field}>
+              <span className={fieldLabel}>Role</span>
+              <select name="position" defaultValue={params.position ?? ""}>
+                <option value="">All roles</option>
+                {DIRECTORY_POSITIONS.map((position) => (
+                  <option key={position} value={position}>
+                    {POSITION_LABELS[position]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={field}>
+              <span className={fieldLabel}>Members or alumni</span>
+              <select name="kind" defaultValue={params.kind}>
+                {DIRECTORY_SEARCH_KINDS.map((kind) => (
+                  <option key={kind} value={kind}>
+                    {kind === "all"
+                      ? "Members and alumni"
+                      : kind === "member"
+                        ? "Members"
+                        : "Alumni"}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={field}>
+              <span className={fieldLabel}>Graduation year</span>
+              <input
+                name="graduationYear"
+                type="number"
+                inputMode="numeric"
+                defaultValue={params.graduationYear ?? ""}
+                placeholder="e.g. 2026"
+              />
+            </label>
+            <label className={field}>
+              <span className={fieldLabel}>Major</span>
+              <input
+                name="major"
+                defaultValue={params.major ?? ""}
+                placeholder="e.g. Information Science"
+                maxLength={120}
+              />
+            </label>
+            <label className={field}>
+              <span className={fieldLabel}>Location</span>
+              <input
+                name="location"
+                defaultValue={params.location ?? ""}
+                placeholder="e.g. Ithaca"
+                maxLength={120}
+              />
+            </label>
+            {/*
+              Comma-separated rather than a tag widget: this is a plain GET
+              form, and a native input cannot submit a repeated key. The parser
+              accepts both spellings, so a pasted ?skills=a&skills=b URL works.
+            */}
+            <label className={field}>
+              <span className={fieldLabel}>Skills (has all)</span>
+              <input
+                name="skills"
+                defaultValue={(params.skills ?? []).join(", ")}
+                placeholder="e.g. React, Figma"
+                maxLength={120}
+              />
+            </label>
+            <label className={field}>
+              <span className={fieldLabel}>Interests (has all)</span>
+              <input
+                name="interests"
+                defaultValue={(params.interests ?? []).join(", ")}
+                placeholder="e.g. Civic tech"
+                maxLength={120}
+              />
+            </label>
+            <label className={field}>
+              <span className={fieldLabel}>Sort by</span>
+              <select name="sort" defaultValue={params.sort}>
+                {DIRECTORY_SEARCH_SORTS.map((sort) => (
+                  <option key={sort} value={sort}>
+                    {sort === "name" ? "Name" : "Graduation year"}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={field}>
+              <span className={fieldLabel}>Order</span>
+              <select name="order" defaultValue={params.order}>
+                {DIRECTORY_SEARCH_ORDERS.map((order) => (
+                  <option key={order} value={order}>
+                    {order === "asc"
+                      ? "A to Z / oldest first"
+                      : "Z to A / newest first"}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="flex flex-wrap items-center justify-between gap-10 sm:col-span-2">
+              <Link
+                href="/members"
+                className="text-x-navy text-[13px] hover:underline"
+              >
+                Clear all
+              </Link>
+              <button type="submit" className="btn btn-brand h-41 px-16">
+                Apply filters
+              </button>
+            </div>
+          </div>
+        </details>
 
         {params.pageSize !== DIRECTORY_SEARCH_DEFAULT_PAGE_SIZE ? (
           <input type="hidden" name="pageSize" value={params.pageSize} />
         ) : null}
-
-        <button type="submit" className="btn-high-contrast h-32 px-14 text-lg">
-          Apply
-        </button>
       </form>
 
-      <div className="text-gray-3 flex flex-wrap items-center justify-between gap-8 text-sm">
+      <div className="text-x-ink/80 flex flex-wrap items-center justify-between gap-8 text-[13px]">
         <span>
           {total === 0
-            ? "No matching profiles"
-            : `${total.toLocaleString()} matching profile${total === 1 ? "" : "s"}`}
+            ? "No matching people"
+            : `${total.toLocaleString()} ${total === 1 ? "person" : "people"}`}
           {pageCount > 0 ? ` · Page ${safePage} of ${pageCount}` : null}
           {pageOutOfRange
             ? ` · Requested page ${params.page} is out of range`
@@ -230,7 +244,7 @@ export function DirectorySearchControls({
           <div className="flex items-center gap-8">
             <button
               type="button"
-              className="btn-ghost h-28 px-10 disabled:opacity-40"
+              className="btn btn-x btn-x-outline h-32 px-12 disabled:opacity-40"
               disabled={safePage <= 1}
               onClick={() => goToPage(safePage - 1)}
             >
@@ -239,7 +253,7 @@ export function DirectorySearchControls({
             {pageOutOfRange ? (
               <button
                 type="button"
-                className="btn-ghost h-28 px-10"
+                className="btn btn-x btn-x-outline h-32 px-12"
                 onClick={() => goToPage(pageCount)}
               >
                 Go to last page
@@ -247,7 +261,7 @@ export function DirectorySearchControls({
             ) : null}
             <button
               type="button"
-              className="btn-ghost h-28 px-10 disabled:opacity-40"
+              className="btn btn-x btn-x-outline h-32 px-12 disabled:opacity-40"
               disabled={safePage >= pageCount}
               onClick={() => goToPage(safePage + 1)}
             >

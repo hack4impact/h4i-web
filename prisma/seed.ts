@@ -3,6 +3,7 @@
 import { createSeedClient } from "./seed/client";
 import { seedChapters } from "./seed/chapters";
 import { SEED_PASSWORD, SEED_USERS, seedUsers } from "./seed/users";
+import { seedDirectory } from "./seed/directory";
 import { seedProjects } from "./seed/projects";
 import { seedSourcedProjects } from "./seed/sourced-projects";
 
@@ -13,10 +14,14 @@ async function main() {
   const users = await seedUsers(db);
   const sourced = await seedSourcedProjects(db);
   const projects = await seedProjects(db);
+  const directory = await seedDirectory(db);
 
   console.log(`Seeded ${chapters} chapters and ${users} users.`);
   console.log(
     `Project archive: ${projects} projects (12 published, 3 drafts) and their teams.`
+  );
+  console.log(
+    `Member Directory: ${directory.alumni} alumni and ${directory.pending} profiles awaiting review, plus the project teams.`
   );
   console.log(
     `Sourced Project Exchange: ${sourced.listings} listings, ` +

@@ -1,82 +1,132 @@
+import Link from "next/link";
+import { Mail } from "lucide-react";
+import { LinkedInMark } from "@/components/directory/ContactLinks";
 import type { DirectorySearchHit } from "@/lib/directory/search";
-import { Badge } from "@/components/ui/Badge";
+import { Chip } from "@/components/exchange/ExchangeShell";
+import { Pill } from "@/components/exchange/StatusBadge";
+import { PersonAvatar } from "@/components/directory/PersonAvatar";
+import { KIND_LABELS, positionLabel } from "@/lib/directory/labels";
 
 type Props = {
   items: DirectorySearchHit[];
 };
 
+const MAX_SKILLS = 3;
+
+export const profileHref = (item: { kind: string; id: string }) =>
+  `/members/${item.kind}/${encodeURIComponent(item.id)}`;
+
+// The directory as a table (the card view was dropped). Each name opens the
+// person's profile; email and LinkedIn are one click away.
 export function DirectoryResults({ items }: Props) {
   if (items.length === 0) {
     return (
-      <div className="text-gray-3 border-separator flex flex-1 items-center justify-center border border-dashed p-32 text-lg">
-        No directory profiles match these filters.
+      <div className="border-x-line bg-x-card text-x-ink rounded-[7px] border p-24">
+        <h2 className="text-x-navy text-[18px] font-[700]">
+          No one matches these filters
+        </h2>
+        <p className="mt-6 text-[14px]">
+          Try another search, or{" "}
+          <Link href="/members" className="text-x-navy underline">
+            clear all filters
+          </Link>
+          .
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="border-separator min-h-0 flex-1 overflow-auto border">
-      <table className="w-full border-collapse text-left text-lg">
-        <thead className="bg-panel text-gray-3 sticky top-0">
+    <div className="border-x-line bg-x-card overflow-x-auto rounded-[7px] border">
+      <table className="w-full min-w-[860px] border-collapse text-left">
+        <thead className="bg-x-panel text-x-ink text-[12px] whitespace-nowrap">
           <tr>
-            <th className="border-separator border-b px-12 py-8 font-medium">
-              Name
-            </th>
-            <th className="border-separator border-b px-12 py-8 font-medium">
-              Kind
-            </th>
-            <th className="border-separator border-b px-12 py-8 font-medium">
-              Chapter
-            </th>
-            <th className="border-separator border-b px-12 py-8 font-medium">
-              Role
-            </th>
-            <th className="border-separator border-b px-12 py-8 font-medium">
-              Grad year
-            </th>
-            <th className="border-separator border-b px-12 py-8 font-medium">
-              Skills
+            <th className="px-16 py-10 font-semibold">Name</th>
+            <th className="px-16 py-10 font-semibold">Chapter</th>
+            <th className="px-16 py-10 font-semibold">Role</th>
+            <th className="px-16 py-10 font-semibold">Class of</th>
+            <th className="px-16 py-10 font-semibold">Skills</th>
+            <th className="px-16 py-10 font-semibold">
+              <span className="sr-only">Contact</span>
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="text-x-ink text-[13px]">
           {items.map((item) => (
             <tr
               key={`${item.kind}:${item.id}`}
-              className="hover:bg-ghost-hover"
+              className="border-x-line hover:bg-x-panel/60 border-t align-middle"
             >
-              <td className="border-separator border-b px-12 py-10">
-                <div className="text-gray-1 font-medium">
-                  {item.displayName ?? "Unnamed"}
-                </div>
-                {item.bio ? (
-                  <div className="text-gray-3 mt-2 line-clamp-2 text-sm">
-                    {item.bio}
+              <td className="px-16 py-12">
+                <div className="flex items-center gap-12">
+                  <PersonAvatar name={item.displayName} />
+                  <div className="min-w-0">
+                    <Link
+                      href={profileHref(item)}
+                      className="text-x-navy text-[14px] font-semibold hover:underline"
+                    >
+                      {item.displayName ?? "Unnamed"}
+                    </Link>
+                    <div className="mt-2 flex flex-wrap items-center gap-6 text-[12px]">
+                      {item.kind === "alumni" && (
+                        <Pill label={KIND_LABELS.alumni} tone="grey" />
+                      )}
+                      {item.major && (
+                        <span className="text-x-ink/75">{item.major}</span>
+                      )}
+                    </div>
                   </div>
-                ) : null}
+                </div>
               </td>
-              <td className="border-separator border-b px-12 py-10">
-                <Badge
-                  label={item.kind === "member" ? "Member" : "Alumni"}
-                  color={item.kind === "member" ? "green" : "grey"}
-                />
+              <td className="px-16 py-12">{item.chapter?.name ?? "—"}</td>
+              <td className="px-16 py-12">
+                {positionLabel(item.position) ?? "—"}
               </td>
-              <td className="border-separator border-b px-12 py-10">
-                {item.chapter?.name ?? "—"}
-              </td>
-              <td className="border-separator border-b px-12 py-10">
-                {item.position ?? "—"}
-              </td>
-              <td className="border-separator border-b px-12 py-10 tabular-nums">
+              <td className="px-16 py-12 tabular-nums">
                 {item.graduationYear ?? "—"}
               </td>
-              <td className="border-separator border-b px-12 py-10">
-                <span className="text-gray-2">
-                  {item.skills.length > 0
-                    ? item.skills.slice(0, 3).join(", ")
-                    : "—"}
-                  {item.skills.length > 3 ? "…" : ""}
-                </span>
+              <td className="px-16 py-12">
+                {item.skills.length > 0 ? (
+                  <div className="flex flex-wrap gap-6">
+                    {item.skills.slice(0, MAX_SKILLS).map((skill) => (
+                      <Chip key={skill} tone="skill">
+                        {skill}
+                      </Chip>
+                    ))}
+                    {item.skills.length > MAX_SKILLS && (
+                      <span className="text-x-ink/70 self-center text-[12px]">
+                        +{item.skills.length - MAX_SKILLS}
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  "—"
+                )}
+              </td>
+              <td className="px-16 py-12">
+                <div className="flex justify-end gap-4">
+                  {item.contactEmail && (
+                    <a
+                      href={`mailto:${item.contactEmail}`}
+                      aria-label={`Email ${item.displayName ?? "this person"}`}
+                      title={item.contactEmail}
+                      className="text-x-navy hover:bg-x-sky flex h-32 w-32 items-center justify-center rounded-[7px]"
+                    >
+                      <Mail size={16} aria-hidden="true" />
+                    </a>
+                  )}
+                  {item.linkedInUrl && (
+                    <a
+                      href={item.linkedInUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${item.displayName ?? "This person"} on LinkedIn`}
+                      className="text-x-navy hover:bg-x-sky flex h-32 w-32 items-center justify-center rounded-[7px]"
+                    >
+                      <LinkedInMark />
+                    </a>
+                  )}
+                </div>
               </td>
             </tr>
           ))}

@@ -17,6 +17,7 @@ import {
   hasDuplicateActiveDirectoryIdentities,
   type DirectoryVisibilityFields,
 } from "@/lib/directory/visibility";
+import { directoryProfileModerationSelect } from "@/lib/directory/select";
 import {
   directoryProfileFieldsSchema,
   ownerEditableProfileFieldsSchema,
@@ -653,4 +654,54 @@ export async function listRecentAdminAuditLogs(
       actor: { select: { id: true, email: true, role: true } },
     },
   });
+}
+
+/**
+ * Every profile with the given approval status (or all of them), members and
+ * alumni together, newest first, for the admin review table. Includes pending,
+ * rejected, hidden and opted-out rows, so it is directory-admin only. userId is
+ * reduced to a `claimed` flag rather than returned.
+ */
+export async function listProfilesForReview(
+  db: DbClient,
+  actor: DirectoryActor,
+  status: DirectoryApprovalStatus | "ALL"
+) {
+  assertDirectoryAdmin(actor);
+  const where = status === "ALL" ? {} : { approvalStatus: status };
+  const select = {
+    ...directoryProfileModerationSelect,
+    createdAt: true,
+    userId: true,
+  } as const;
+  const [members, alumni] = await Promise.all([
+    db.member.findMany({ where, select, orderBy: { createdAt: "desc" } }),
+    db.alumni.findMany({ where, select, orderBy: { createdAt: "desc" } }),
+  ]);
+  return [
+    ...members.map((profile) => ({ ...profile, kind: "member" as const })),
+    ...alumni.map((profile) => ({ ...profile, kind: "alumni" as const })),
+  ]
+    .map(({ userId, ...profile }) => ({ ...profile, claimed: userId !== null }))
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+}
+
+/** Profile counts per approval status, for the review tabs. Admin only. */
+export async function countProfilesByStatus(
+  db: DbClient,
+  actor: DirectoryActor
+) {
+  assertDirectoryAdmin(actor);
+  const [members, alumni] = await Promise.all([
+    db.member.groupBy({ by: ["approvalStatus"], _count: true }),
+    db.alumni.groupBy({ by: ["approvalStatus"], _count: true }),
+  ]);
+  const counts: Record<DirectoryApprovalStatus, number> = {
+    PENDING: 0,
+    APPROVED: 0,
+    REJECTED: 0,
+  };
+  for (const row of [...members, ...alumni])
+    counts[row.approvalStatus] += row._count;
+  return counts;
 }

@@ -40,6 +40,7 @@ export type DirectorySearchHit = {
   id: string;
   displayName: string | null;
   contactEmail: string | null;
+  linkedInUrl: string | null;
   graduationYear: number | null;
   major: string | null;
   location: string | null;
@@ -171,6 +172,7 @@ type RawHit = {
   id: string;
   displayName: string | null;
   contactEmail: string | null;
+  linkedInUrl: string | null;
   graduationYear: number | null;
   major: string | null;
   location: string | null;
@@ -188,6 +190,7 @@ function mapRawHit(row: RawHit): DirectorySearchHit {
     id: row.id,
     displayName: row.displayName,
     contactEmail: row.contactEmail,
+    linkedInUrl: row.linkedInUrl,
     graduationYear: row.graduationYear,
     major: row.major,
     location: row.location,
@@ -239,6 +242,7 @@ export async function searchDirectoryProfiles(
       m.id,
       m."displayName",
       m."contactEmail",
+      m."linkedInUrl",
       m."graduationYear",
       m.major,
       m.location,
@@ -259,6 +263,7 @@ export async function searchDirectoryProfiles(
       a.id,
       a."displayName",
       a."contactEmail",
+      a."linkedInUrl",
       a."graduationYear",
       a.major,
       a.location,

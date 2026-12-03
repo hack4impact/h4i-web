@@ -2,7 +2,12 @@ import Link from "next/link";
 import { FolderOpen, Plus, SearchX } from "lucide-react";
 import { EmptyState } from "@/components/exchange/EmptyState";
 import { ListingFilters } from "@/components/exchange/ListingFilters";
-import { PageHeader } from "@/components/ui/PageHeader";
+import {
+  ExchangeHeader,
+  ExchangePage,
+  ExchangeTabs,
+} from "@/components/exchange/ExchangeShell";
+import { CHAPTER_LEADERSHIP_ROLES, hasRole } from "@/lib/auth/roles";
 import { getViewer } from "@/lib/graphql/handler";
 import {
   hasListingQuery,
@@ -12,7 +17,7 @@ import { listingsApi } from "@/lib/sourced-projects/listings-server";
 import { canPostListing } from "@/lib/sourced-projects/permissions";
 import { ListingGrid } from "./ListingGrid";
 
-export default async function ExchangePage({
+export default async function ExploreProjectsPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -25,6 +30,8 @@ export default async function ExchangePage({
   ]);
   const filtered = hasListingQuery(query);
   const canPost = viewer !== null && canPostListing(viewer);
+  const isLead =
+    viewer !== null && hasRole(viewer.role, CHAPTER_LEADERSHIP_ROLES);
 
   const empty = filtered ? (
     <EmptyState
@@ -45,7 +52,7 @@ export default async function ExchangePage({
       title="No open projects right now"
       action={
         canPost ? (
-          <Link href="/exchange/new" className="btn btn-high-contrast">
+          <Link href="/exchange/new" className="btn btn-brand">
             Post a project
           </Link>
         ) : (
@@ -61,28 +68,27 @@ export default async function ExchangePage({
   );
 
   return (
-    <div className="h-full overflow-y-auto pt-32">
-      <PageHeader
-        title="Explore projects"
+    <ExchangePage>
+      <ExchangeTabs active="discover" showMyChapter={isLead} />
+      <ExchangeHeader
+        title="Explore Projects"
         subtitle="Find opportunities that fit your chapter."
-      >
-        {canPost && (
-          <Link
-            href="/exchange/new"
-            className="btn btn-high-contrast btn-lg h-full"
-          >
-            <Plus size={12} strokeWidth={1.75} />
-            Post a project
-          </Link>
-        )}
-      </PageHeader>
-      <div className="px-32 pt-16">
+        actions={
+          canPost && (
+            <Link href="/exchange/new" className="btn btn-brand btn-lg">
+              <Plus size={12} strokeWidth={1.75} />
+              Post a project
+            </Link>
+          )
+        }
+      />
+      <div className="pt-20">
         <ListingFilters query={query} chapters={chapters} />
       </div>
-      <section aria-labelledby="all-projects" className="px-32 pt-24 pb-48">
-        <div className="flex items-baseline justify-between pb-16">
-          <h2 id="all-projects" className="text-gray-1 text-xl">
-            {filtered ? "Results" : "Open projects"}
+      <section aria-labelledby="all-projects" className="pt-24">
+        <div className="flex items-baseline justify-between pb-12">
+          <h2 id="all-projects" className="text-x-navy text-xl font-semibold">
+            {filtered ? "Results" : "All projects"}
           </h2>
           <span className="text-gray-3 tabular-nums" aria-live="polite">
             {firstPage.totalCount.toLocaleString()}{" "}
@@ -97,6 +103,6 @@ export default async function ExchangePage({
           empty={empty}
         />
       </section>
-    </div>
+    </ExchangePage>
   );
 }

@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { ClaimActions } from "@/components/exchange/ClaimActions";
 import { ClaimStatusBadge } from "@/components/exchange/StatusBadge";
-import { PageHeader } from "@/components/ui/PageHeader";
+import {
+  ExchangeHeader,
+  ExchangePage,
+  ExchangeTabs,
+} from "@/components/exchange/ExchangeShell";
 import { CHAPTER_LEADERSHIP_ROLES, hasRole } from "@/lib/auth/roles";
 import { getViewer } from "@/lib/graphql/handler";
 import { formatDate } from "@/lib/sourced-projects/labels";
@@ -16,13 +19,16 @@ import { listingsApi } from "@/lib/sourced-projects/listings-server";
 import { cn } from "@/lib/utils";
 
 const TABS: { direction: ClaimDirection; param: string; label: string }[] = [
-  { direction: "INCOMING", param: "incoming", label: "For your listings" },
-  {
-    direction: "OUTGOING",
-    param: "outgoing",
-    label: "Your chapter's requests",
-  },
+  { direction: "INCOMING", param: "incoming", label: "Incoming requests" },
+  { direction: "OUTGOING", param: "outgoing", label: "Outgoing requests" },
 ];
+
+// Pending first (they need an answer), then matched, then the rest; newest
+// first within each.
+const STATUS_ORDER: Record<string, number> = { PENDING: 0, APPROVED: 1 };
+const byPriority = (a: ClaimWithListing, b: ClaimWithListing) =>
+  (STATUS_ORDER[a.status] ?? 2) - (STATUS_ORDER[b.status] ?? 2) ||
+  b.requestedAt.localeCompare(a.requestedAt);
 
 // Which actions each side has on a claim, matching the rules in claims.ts.
 function actionsFor(
@@ -45,89 +51,62 @@ function ClaimRow({
   showSourcingChapter: boolean;
 }) {
   const actions = actionsFor(direction, claim);
+  const otherChapter =
+    direction === "INCOMING"
+      ? claim.claimingChapter.name
+      : claim.listing.sourcingChapter.name;
   return (
-    <li className="border-separator flex flex-col gap-12 border-b py-16 last:border-b-0 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0 space-y-4">
-        <div className="flex flex-wrap items-center gap-8">
-          <Link
-            href={`/exchange/${claim.listing.id}`}
-            className="text-gray-1 text-lg font-medium hover:underline"
-          >
-            {claim.listing.title}
-          </Link>
-          <ClaimStatusBadge status={claim.status} />
-        </div>
-        <p className="text-gray-2">
-          {direction === "INCOMING" ? (
-            <>
-              Requested by{" "}
-              <strong className="text-gray-1">
-                {claim.claimingChapter.name}
-              </strong>
-              {showSourcingChapter && (
-                <> for {claim.listing.sourcingChapter.name}</>
-              )}
-            </>
-          ) : (
-            <>Posted by {claim.listing.sourcingChapter.name}</>
-          )}{" "}
-          on {formatDate(claim.requestedAt)}
-          {claim.resolvedAt && <> · updated {formatDate(claim.resolvedAt)}</>}
-        </p>
+    <tr className="border-x-line border-t align-top">
+      <td className="px-16 py-14">
+        <Link
+          href={`/exchange/${claim.listing.id}`}
+          className="text-x-navy text-lg font-semibold hover:underline"
+        >
+          {claim.listing.title}
+        </Link>
+        {showSourcingChapter && (
+          <p className="text-gray-3 mt-2">
+            For {claim.listing.sourcingChapter.name}
+          </p>
+        )}
         {claim.message && (
-          <blockquote className="border-separator text-gray-2 max-w-[68ch] border-l-2 pl-12 whitespace-pre-line">
+          <blockquote className="border-x-line text-gray-2 mt-6 max-w-[60ch] border-l-2 pl-10 whitespace-pre-line">
             {claim.message}
           </blockquote>
         )}
-      </div>
-      {actions.length > 0 && (
-        <div className="shrink-0">
+      </td>
+      <td className="text-gray-1 px-16 py-14">
+        <span className="sr-only">
+          {direction === "INCOMING" ? "Requested by " : "Posted by "}
+        </span>
+        {otherChapter}
+      </td>
+      <td className="text-gray-2 px-16 py-14 whitespace-nowrap tabular-nums">
+        {formatDate(claim.requestedAt)}
+        {claim.resolvedAt && (
+          <span className="text-gray-3 block text-sm">
+            updated {formatDate(claim.resolvedAt)}
+          </span>
+        )}
+      </td>
+      <td className="px-16 py-14">
+        <ClaimStatusBadge status={claim.status} />
+      </td>
+      <td className="px-16 py-14">
+        {actions.length > 0 ? (
           <ClaimActions claimId={claim.id} actions={actions} />
-        </div>
-      )}
-    </li>
+        ) : (
+          <Link href={`/exchange/${claim.listing.id}`} className="btn">
+            View
+          </Link>
+        )}
+      </td>
+    </tr>
   );
 }
 
-function Group({
-  title,
-  empty,
-  claims,
-  direction,
-  showSourcingChapter,
-}: {
-  title: string;
-  empty: string;
-  claims: ClaimWithListing[];
-  direction: ClaimDirection;
-  showSourcingChapter: boolean;
-}) {
-  return (
-    <section className="space-y-8">
-      <h2 className="text-gray-1 text-xl">
-        {title}{" "}
-        <span className="text-gray-3 tabular-nums">{claims.length}</span>
-      </h2>
-      {claims.length === 0 ? (
-        <p className="text-gray-3">{empty}</p>
-      ) : (
-        <ul>
-          {claims.map((claim) => (
-            <ClaimRow
-              key={claim.id}
-              claim={claim}
-              direction={direction}
-              showSourcingChapter={showSourcingChapter}
-            />
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
-// The approve/reject screen: claims on the chapter's listings, and the
-// chapter's own requests. Chapter leads and admins only.
+// "My Chapter": claims on the chapter's listings (approve or reject them here)
+// and the chapter's own requests. Chapter leads and admins only.
 export default async function ClaimsPage({
   searchParams,
 }: {
@@ -140,41 +119,35 @@ export default async function ClaimsPage({
   const tabs = viewer.chapterId ? TABS : TABS.slice(0, 1);
   const { tab: tabParam } = await searchParams;
   const tab = tabs.find((t) => t.param === tabParam) ?? tabs[0];
-  const [incoming, outgoing] = await Promise.all(
-    tabs.map((t) => listingsApi.claims(t.direction))
-  );
+  const [incoming, outgoing, chapters] = await Promise.all([
+    listingsApi.claims("INCOMING"),
+    viewer.chapterId ? listingsApi.claims("OUTGOING") : Promise.resolve([]),
+    listingsApi.chapters(),
+  ]);
   const pendingCounts: Record<ClaimDirection, number> = {
     INCOMING: incoming.filter((c) => c.status === "PENDING").length,
-    OUTGOING: (outgoing ?? []).filter((c) => c.status === "PENDING").length,
+    OUTGOING: outgoing.filter((c) => c.status === "PENDING").length,
   };
-  const claims = tab.direction === "INCOMING" ? incoming : outgoing;
-  const byStatus = (statuses: string[]) =>
-    claims.filter((c) => statuses.includes(c.status));
   const incomingTab = tab.direction === "INCOMING";
+  const claims = [...(incomingTab ? incoming : outgoing)].sort(byPriority);
   const showSourcingChapter = viewer.chapterId === null;
+  const chapterName =
+    chapters.find((c) => c.id === viewer.chapterId)?.name ?? "All chapters";
 
   return (
-    <div className="h-full overflow-y-auto pt-32">
-      <div className="px-32">
-        <Link
-          href="/exchange"
-          className="text-gray-2 hover:text-gray-1 inline-flex items-center gap-4"
-        >
-          <ArrowLeft size={12} strokeWidth={1.5} />
-          Back to projects
-        </Link>
-      </div>
-      <PageHeader
-        title="Claim requests"
+    <ExchangePage>
+      <ExchangeTabs active="my-chapter" showMyChapter />
+      <ExchangeHeader
+        title={chapterName}
         subtitle={
-          incomingTab
-            ? "Chapters asking to take on your listings."
-            : "Listings your chapter asked to take on."
+          viewer.chapterId
+            ? "Requests on your chapter's projects, and projects your chapter asked for."
+            : "Requests on every chapter's projects."
         }
       />
       <nav
-        aria-label="Claim requests"
-        className="border-separator mx-32 flex gap-16 border-b"
+        aria-label="Requests"
+        className="border-x-line mt-20 flex gap-20 border-b"
       >
         {tabs.map((t) => (
           <Link
@@ -182,15 +155,15 @@ export default async function ClaimsPage({
             href={`/exchange/claims?tab=${t.param}`}
             aria-current={t === tab ? "page" : undefined}
             className={cn(
-              "-mb-px border-b-2 py-8",
+              "-mb-px border-b-2 py-8 text-lg",
               t === tab
-                ? "text-gray-1 border-(--color-gray-1)"
-                : "text-gray-3 hover:text-gray-1 border-transparent"
+                ? "text-x-navy border-(--color-x-blue)"
+                : "text-gray-3 hover:text-x-navy border-transparent"
             )}
           >
             {t.label}
             {pendingCounts[t.direction] > 0 && (
-              <span className="text-gray-3 tabular-nums">
+              <span className="tabular-nums">
                 {" "}
                 ({pendingCounts[t.direction]})
               </span>
@@ -198,35 +171,48 @@ export default async function ClaimsPage({
           </Link>
         ))}
       </nav>
-      <div className="max-w-[960px] space-y-32 px-32 pt-24 pb-48">
-        <Group
-          title={
-            incomingTab ? "Waiting for your answer" : "Waiting for an answer"
-          }
-          empty={
-            incomingTab
-              ? "No requests to review."
-              : "Your chapter has no open requests."
-          }
-          claims={byStatus(["PENDING"])}
-          direction={tab.direction}
-          showSourcingChapter={showSourcingChapter}
-        />
-        <Group
-          title="Matched"
-          empty="No matched projects yet."
-          claims={byStatus(["APPROVED"])}
-          direction={tab.direction}
-          showSourcingChapter={showSourcingChapter}
-        />
-        <Group
-          title="Past requests"
-          empty="Nothing here yet."
-          claims={byStatus(["REJECTED", "WITHDRAWN", "EXPIRED", "ABANDONED"])}
-          direction={tab.direction}
-          showSourcingChapter={showSourcingChapter}
-        />
-      </div>
-    </div>
+
+      <section className="rounded-6 border-x-line bg-x-card mt-20 overflow-x-auto border">
+        <h2 className="text-x-navy px-16 pt-16 text-xl font-semibold">
+          {tab.label}
+        </h2>
+        <p className="text-gray-2 px-16 pt-2 pb-12">
+          {incomingTab
+            ? "Chapters interested in your published projects. Approve or reject each request."
+            : "Projects your chapter asked to take on."}
+        </p>
+        {claims.length === 0 ? (
+          <p className="text-gray-3 border-x-line border-t px-16 py-24">
+            {incomingTab
+              ? "No requests yet. You'll get an email when a chapter asks for one of your projects."
+              : "Your chapter hasn't requested any projects yet."}
+          </p>
+        ) : (
+          <table className="w-full min-w-[760px] text-left">
+            <thead className="bg-x-canvas text-gray-3">
+              <tr>
+                <th className="px-16 py-8 font-normal">Project</th>
+                <th className="px-16 py-8 font-normal">
+                  {incomingTab ? "Requested by" : "Posted by"}
+                </th>
+                <th className="px-16 py-8 font-normal">Date requested</th>
+                <th className="px-16 py-8 font-normal">Status</th>
+                <th className="px-16 py-8 font-normal">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {claims.map((claim) => (
+                <ClaimRow
+                  key={claim.id}
+                  claim={claim}
+                  direction={tab.direction}
+                  showSourcingChapter={showSourcingChapter}
+                />
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </ExchangePage>
   );
 }

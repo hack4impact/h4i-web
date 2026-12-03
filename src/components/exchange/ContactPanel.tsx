@@ -17,8 +17,8 @@ function Row({ label, children }: { label: string; children: string }) {
 // they get the locked panel and the details never reach their browser.
 export function ContactPanel({ contact }: { contact: ListingContact | null }) {
   return (
-    <Card className="bg-root p-20">
-      <h2 className="text-gray-1 flex items-center gap-6 text-xl">
+    <Card className="rounded-6 border-x-line bg-x-card p-20">
+      <h2 className="text-x-navy flex items-center gap-6 text-xl font-semibold">
         Client contact
         {!contact && <Lock size={12} strokeWidth={1.75} aria-hidden />}
       </h2>
@@ -31,7 +31,7 @@ export function ContactPanel({ contact }: { contact: ListingContact | null }) {
             <dd className="text-lg break-words">
               <a
                 href={`mailto:${contact.clientContactEmail}`}
-                className="text-blue-2 hover:underline"
+                className="text-x-blue hover:underline"
               >
                 {contact.clientContactEmail}
               </a>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Playfair_Display } from "next/font/google";
 import "./globals.css";
 
 const inclusiveSans = localFont({
@@ -8,6 +9,14 @@ const inclusiveSans = localFont({
     { path: "./fonts/inclusive-sans-italic.woff2", style: "italic" },
   ],
   variable: "--font-sans",
+});
+
+// Display face for Project Exchange titles (see --font-display).
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  style: ["italic"],
+  weight: ["600", "700"],
+  variable: "--font-playfair",
 });
 
 export const metadata: Metadata = {
@@ -21,7 +30,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={inclusiveSans.variable}>
+    <html
+      lang="en"
+      className={`${inclusiveSans.variable} ${playfair.variable}`}
+    >
       <body>{children}</body>
     </html>
   );

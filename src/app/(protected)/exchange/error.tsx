@@ -19,7 +19,10 @@ export default function ExchangeError({
   }, [error]);
 
   return (
-    <div className="h-full overflow-y-auto px-32 pt-48" role="alert">
+    <div
+      className="bg-x-canvas h-full overflow-y-auto px-32 pt-48"
+      role="alert"
+    >
       <EmptyState
         icon={TriangleAlert}
         title="Something went wrong"

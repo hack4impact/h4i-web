@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function ExchangeLoading() {
   return (
-    <div className="h-full overflow-y-auto pt-32" aria-busy>
+    <div className="bg-x-canvas h-full overflow-y-auto pt-32" aria-busy>
       <span className="sr-only" role="status">
         Loading projects…
       </span>

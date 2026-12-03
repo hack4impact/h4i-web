@@ -58,6 +58,15 @@
   );
   --color-inverse: light-dark(black, white);
 
+  /* Project Exchange palette, from the IMA 2026 design */
+  --color-x-navy: light-dark(#2d4873, #b9cdea);
+  --color-x-blue: light-dark(#4c7db8, #6f9bd2);
+  --color-x-blue-pressed: light-dark(#3f6aa0, #5c88c0);
+  --color-x-sky: light-dark(#dfebf7, #24344a);
+  --color-x-canvas: light-dark(#f5f8fd, #1d2129);
+  --color-x-card: light-dark(#ffffff, #262a33);
+  --color-x-line: light-dark(#d9e2ee, #343a46);
+
   /* Blue palette */
   --color-brand: oklch(74% 0.104 258);
   --color-blue-1: oklch(50% 0.15 258);
@@ -91,6 +100,8 @@
 
   /* Fonts */
   --font-sans: "Inclusive Sans", system-ui, sans-serif;
+  /* Serif display face for Project Exchange page titles (IMA 2026 design). */
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
 
   /* Line heights */
   --leading-base: 16px;
@@ -312,6 +323,27 @@
   }
 
   /* High contrast button */
+  /* Primary action in the Project Exchange (design blue) */
+  .btn-brand {
+    color: #fff;
+    background-color: var(--color-x-blue);
+    outline: none;
+  }
+
+  .btn-brand:focus-visible,
+  .btn-brand:has(:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .btn-brand:not([data-disabled]):not([data-dimmed]):active {
+    background-color: var(--color-x-blue-pressed);
+  }
+
+  .btn-brand[data-disabled] {
+    opacity: 0.6;
+  }
+
   .btn-high-contrast {
     color: var(--color-control);
     background-color: var(--color-button-high-contrast);

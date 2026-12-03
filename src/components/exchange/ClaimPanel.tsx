@@ -43,7 +43,7 @@ function RequestClaim({
           review your request.
         </p>
         <Button
-          variant="high-contrast"
+          variant="brand"
           size="lg"
           className="w-full"
           onClick={() => setComposing(true)}
@@ -92,7 +92,7 @@ function RequestClaim({
         />
       </FormField>
       <div className="flex gap-8">
-        <Button type="submit" variant="high-contrast" disabled={pending}>
+        <Button type="submit" variant="brand" disabled={pending}>
           {pending ? "Sending…" : "Send request"}
         </Button>
         <Button
@@ -226,8 +226,8 @@ export function ClaimPanel({
   }
 
   return (
-    <Card className="bg-root space-y-12 p-20">
-      <h2 className="text-gray-1 text-xl">Claim</h2>
+    <Card className="rounded-6 border-x-line bg-x-card space-y-12 p-20">
+      <h2 className="text-x-navy text-xl font-semibold">Claim</h2>
       {body}
     </Card>
   );

@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { Search } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import {
   FormField,
@@ -56,6 +56,13 @@ export function ListingFilters({
     setKnownUrlSearch(urlSearch);
     if (urlSearch !== lastPushedSearch) setSearch(urlSearch);
   }
+
+  const filterCount = [
+    statusParamOf(query),
+    query.filter?.causeArea,
+    query.filter?.sourcingChapterId,
+  ].filter(Boolean).length;
+  const [filtersOpen, setFiltersOpen] = useState(filterCount > 0);
 
   const current: Record<QueryKey, string> = {
     search: urlSearch,
@@ -123,57 +130,84 @@ export function ListingFilters({
 
   return (
     <div className="flex flex-col gap-12" aria-busy={pending}>
-      <form role="search" onSubmit={submitSearch}>
-        <FormField>
-          <FormLabel className="sr-only">Search projects</FormLabel>
-          <div className="relative">
-            <Search
-              size={12}
-              strokeWidth={1.75}
-              className="text-gray-3 pointer-events-none absolute top-1/2 left-12 -translate-y-1/2"
-            />
-            <FormInput
-              type="search"
-              value={search}
-              onValueChange={changeSearch}
-              maxLength={MAX_SEARCH_LENGTH}
-              placeholder="Search titles, descriptions, and scope"
-              className="pl-32"
-            />
-          </div>
-        </FormField>
-      </form>
-      <div className="flex flex-wrap items-end gap-12">
-        {filterSelect(
-          "status",
-          "Status",
-          "Open (available or requested)",
-          FILTERABLE_STATUSES.map((status) => [status, STATUS_LABELS[status]]),
-          [[ANY_STATUS, "Any status"]]
-        )}
-        {filterSelect(
-          "causeArea",
-          "Cause area",
-          "All causes",
-          Object.entries(CAUSE_AREA_LABELS)
-        )}
-        {filterSelect(
-          "sourcingChapterId",
-          "Chapter",
-          "All chapters",
-          chapters.map((chapter) => [chapter.id, chapter.name])
-        )}
-        {(hasListingQuery(query) || search) && (
-          <Button variant="ghost" className="h-32" onClick={clearAll}>
-            Clear filters
-          </Button>
-        )}
-        {pending && (
-          <span role="status" className="text-gray-3 self-center">
-            Updating…
-          </span>
-        )}
+      <div className="flex items-end gap-8">
+        <form role="search" onSubmit={submitSearch} className="min-w-0 flex-1">
+          <FormField>
+            <FormLabel className="sr-only">Search projects</FormLabel>
+            <div className="relative">
+              <Search
+                size={13}
+                strokeWidth={1.75}
+                className="text-gray-3 pointer-events-none absolute top-1/2 left-12 -translate-y-1/2"
+              />
+              <FormInput
+                type="search"
+                value={search}
+                onValueChange={changeSearch}
+                maxLength={MAX_SEARCH_LENGTH}
+                placeholder="Search projects, nonprofits, chapters…"
+                className="rounded-4 border-x-line bg-x-card h-36 border pl-32 text-lg"
+              />
+            </div>
+          </FormField>
+        </form>
+        <Button
+          variant={filtersOpen ? "brand" : "default"}
+          className="rounded-4 h-36 gap-6 px-12 text-lg"
+          aria-expanded={filtersOpen}
+          aria-controls="exchange-filters"
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          <SlidersHorizontal size={13} strokeWidth={1.75} aria-hidden />
+          Filters
+          {filterCount > 0 && (
+            <span className="tabular-nums">({filterCount})</span>
+          )}
+        </Button>
       </div>
+      {filtersOpen && (
+        <div
+          id="exchange-filters"
+          className="rounded-6 border-x-line bg-x-card flex flex-wrap items-end gap-12 border p-16"
+        >
+          {filterSelect(
+            "status",
+            "Status",
+            "Open (available or requested)",
+            FILTERABLE_STATUSES.map((status) => [
+              status,
+              STATUS_LABELS[status],
+            ]),
+            [[ANY_STATUS, "Any status"]]
+          )}
+          {filterSelect(
+            "causeArea",
+            "Cause area",
+            "All causes",
+            Object.entries(CAUSE_AREA_LABELS)
+          )}
+          {filterSelect(
+            "sourcingChapterId",
+            "Chapter",
+            "All chapters",
+            chapters.map((chapter) => [chapter.id, chapter.name])
+          )}
+        </div>
+      )}
+      {(hasListingQuery(query) || search || pending) && (
+        <div className="flex items-center gap-12">
+          {(hasListingQuery(query) || search) && (
+            <Button variant="ghost" onClick={clearAll}>
+              Clear search and filters
+            </Button>
+          )}
+          {pending && (
+            <span role="status" className="text-gray-3">
+              Updating…
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

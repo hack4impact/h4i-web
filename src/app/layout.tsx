@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Playfair_Display } from "next/font/google";
+import { Baskervville } from "next/font/google";
 import "./globals.css";
 
 const inclusiveSans = localFont({
@@ -12,11 +12,11 @@ const inclusiveSans = localFont({
 });
 
 // Display face for Project Exchange titles (see --font-display).
-const playfair = Playfair_Display({
+const baskervville = Baskervville({
   subsets: ["latin"],
   style: ["italic"],
-  weight: ["600", "700"],
-  variable: "--font-playfair",
+  weight: ["700"],
+  variable: "--font-baskervville",
 });
 
 export const metadata: Metadata = {
@@ -32,7 +32,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inclusiveSans.variable} ${playfair.variable}`}
+      className={`${inclusiveSans.variable} ${baskervville.variable}`}
     >
       <body>{children}</body>
     </html>

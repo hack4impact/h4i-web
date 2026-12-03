@@ -50,7 +50,7 @@ export function ListingGrid({
 
   return (
     <>
-      <ul className="grid grid-cols-1 gap-16 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-25 md:grid-cols-2 xl:grid-cols-3">
         {nodes.map((listing) => (
           <li key={listing.id}>
             <ProjectInfoCard listing={listing} />

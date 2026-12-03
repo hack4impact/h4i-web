@@ -11,7 +11,7 @@ import { VerifiedDate } from "@/components/exchange/VerifiedDate";
 import {
   ExchangePage,
   ExchangeTabs,
-  XCard,
+  XHeading,
 } from "@/components/exchange/ExchangeShell";
 import { CHAPTER_LEADERSHIP_ROLES, hasRole } from "@/lib/auth/roles";
 import { getViewer } from "@/lib/graphql/handler";
@@ -28,8 +28,8 @@ import { MAX_CLAIM_MESSAGE_LENGTH } from "@/lib/sourced-projects/claims";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-8">
-      <h2 className="text-x-navy text-xl font-semibold">{title}</h2>
+    <section className="space-y-10">
+      <XHeading>{title}</XHeading>
       {children}
     </section>
   );
@@ -37,17 +37,22 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Prose({ children }: { children: string }) {
   return (
-    <p className="text-gray-2 max-w-[68ch] text-lg leading-20 whitespace-pre-line">
+    <p className="text-x-ink max-w-[90ch] text-[14px] leading-[19px] whitespace-pre-line">
       {children}
     </p>
   );
 }
 
+// Overview label (12px semibold) over its value (14px semibold).
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0 space-y-2">
-      <dt className="text-gray-3">{label}</dt>
-      <dd className="text-x-navy text-lg break-words">{children}</dd>
+      <dt className="text-x-ink text-[12px] leading-[17px] font-semibold">
+        {label}
+      </dt>
+      <dd className="text-x-ink text-[14px] leading-[21px] font-semibold break-words">
+        {children}
+      </dd>
     </div>
   );
 }
@@ -69,11 +74,11 @@ export default async function ListingPage({
     viewer !== null && hasRole(viewer.role, CHAPTER_LEADERSHIP_ROLES);
 
   return (
-    <ExchangePage className="max-w-[1120px]">
+    <ExchangePage className="max-w-[1237px] md:px-41">
       <div className="flex flex-wrap items-center justify-between gap-12">
         <Link
           href="/exchange"
-          className="text-gray-2 hover:text-x-navy inline-flex items-center gap-4 outline-none focus-visible:outline-2 focus-visible:outline-(--color-focus)"
+          className="text-x-ink hover:text-x-navy inline-flex items-center gap-4 text-[13px] outline-none focus-visible:outline-2 focus-visible:outline-(--color-focus)"
         >
           <ArrowLeft size={12} strokeWidth={1.5} />
           Back to projects
@@ -83,10 +88,10 @@ export default async function ListingPage({
 
       <header className="flex flex-wrap items-start justify-between gap-16 pt-20">
         <div className="min-w-0">
-          <h1 className="font-display text-x-navy text-[40px] leading-[48px] font-semibold italic">
+          <h1 className="font-display text-x-navy text-[48px] leading-[1.1] font-[700] italic">
             {listing.title}
           </h1>
-          <p className="text-gray-2 mt-4 flex flex-wrap items-center gap-x-8 text-lg">
+          <p className="text-x-ink mt-6 flex flex-wrap items-center gap-x-8 text-[14px]">
             {listing.contact && (
               <>
                 <span>{listing.contact.clientOrgName}</span>
@@ -113,21 +118,21 @@ export default async function ListingPage({
 
       <CauseBanner
         causeArea={listing.causeArea}
-        className="rounded-6 mt-20 h-200"
+        className="border-x-image-line mt-24 h-240 rounded-[7px] border"
       />
 
       <div className="grid gap-24 pt-24 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <article className="min-w-0 space-y-28">
-          <XCard as="section">
-            <h2 className="text-x-navy text-xl font-semibold">
-              Project Overview
-            </h2>
-            <dl className="mt-16 grid gap-16 sm:grid-cols-2 xl:grid-cols-4">
+        <article className="min-w-0 space-y-27">
+          <section className="border-x-ink/70 bg-x-panel rounded-[7px] border-[0.5px] p-21">
+            <XHeading>Project Overview</XHeading>
+            <dl className="mt-14 grid gap-16 sm:grid-cols-2 xl:grid-cols-4">
               <Fact label="Nonprofit">
                 {listing.contact ? (
                   listing.contact.clientOrgName
                 ) : (
-                  <span className="text-gray-3">Shown to chapter leads</span>
+                  <span className="font-normal opacity-70">
+                    Shown to chapter leads
+                  </span>
                 )}
               </Fact>
               <Fact label="Chapter">{listing.sourcingChapter.name}</Fact>
@@ -141,7 +146,7 @@ export default async function ListingPage({
                 </div>
               )}
             </dl>
-          </XCard>
+          </section>
 
           <Section title="About the project">
             <Prose>{listing.description}</Prose>
@@ -161,7 +166,7 @@ export default async function ListingPage({
                       href={link.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-4 border-x-line bg-x-card hover:border-x-blue flex items-center gap-8 border px-10 py-8"
+                      className="border-x-line bg-x-card hover:border-x-blue flex items-center gap-10 rounded-[7px] border px-12 py-10"
                     >
                       <FileText
                         size={16}
@@ -170,17 +175,17 @@ export default async function ListingPage({
                         aria-hidden
                       />
                       <span className="min-w-0">
-                        <span className="text-x-navy block text-lg">
+                        <span className="text-x-ink block text-[13px] leading-[17px] font-semibold">
                           {link.label}
                         </span>
-                        <span className="text-gray-3 block text-sm">
+                        <span className="text-x-ink/70 block text-[11px] leading-[14px]">
                           {LINK_TYPE_LABELS[link.linkType]}
                         </span>
                       </span>
                       <ExternalLink
                         size={12}
                         strokeWidth={1.5}
-                        className="text-gray-3"
+                        className="text-x-ink/60"
                         aria-hidden
                       />
                     </a>

@@ -4,7 +4,14 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cn } from "@/lib/utils";
 
 type ButtonVariant =
-  "default" | "ghost" | "high-contrast" | "secondary" | "dark" | "brand";
+  | "default"
+  | "ghost"
+  | "high-contrast"
+  | "secondary"
+  | "dark"
+  | "brand"
+  | "x"
+  | "x-outline";
 type ButtonSize = "xs" | "default" | "lg" | "xl";
 
 const variantClass: Record<ButtonVariant, string> = {
@@ -14,6 +21,8 @@ const variantClass: Record<ButtonVariant, string> = {
   secondary: "btn-secondary",
   dark: "btn-dark",
   brand: "btn-brand",
+  x: "btn-x",
+  "x-outline": "btn-x btn-x-outline",
 };
 
 const sizeClass: Record<ButtonSize, string> = {

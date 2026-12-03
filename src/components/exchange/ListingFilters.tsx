@@ -113,7 +113,9 @@ export function ListingFilters({
     extraOptions: [value: string, label: string][] = []
   ) => (
     <FormField className="min-w-160 flex-1 sm:flex-none">
-      <FormLabel className="text-gray-3 font-normal">{label}</FormLabel>
+      <FormLabel className="text-x-ink text-[12px] font-semibold">
+        {label}
+      </FormLabel>
       <FormSelect
         value={current[key]}
         onValueChange={(value) => navigate({ [key]: value })}
@@ -130,35 +132,35 @@ export function ListingFilters({
 
   return (
     <div className="flex flex-col gap-12" aria-busy={pending}>
-      <div className="flex items-end gap-8">
+      <div className="flex items-end gap-10">
         <form role="search" onSubmit={submitSearch} className="min-w-0 flex-1">
           <FormField>
             <FormLabel className="sr-only">Search projects</FormLabel>
             <div className="relative">
               <Search
-                size={13}
+                size={14}
                 strokeWidth={1.75}
-                className="text-gray-3 pointer-events-none absolute top-1/2 left-12 -translate-y-1/2"
+                className="text-x-ink pointer-events-none absolute top-1/2 left-14 -translate-y-1/2"
               />
               <FormInput
                 type="search"
                 value={search}
                 onValueChange={changeSearch}
                 maxLength={MAX_SEARCH_LENGTH}
-                placeholder="Search projects, nonprofits, chapters…"
-                className="rounded-4 border-x-line bg-x-card h-36 border pl-32 text-lg"
+                placeholder="Search projects, nonprofits, chapters..."
+                className="border-x-ink bg-x-card text-x-ink placeholder:text-x-ink/60 h-41 rounded-[7px] border pl-36 text-[14px] outline-none"
               />
             </div>
           </FormField>
         </form>
         <Button
-          variant={filtersOpen ? "brand" : "default"}
-          className="rounded-4 h-36 gap-6 px-12 text-lg"
+          variant="x-outline"
+          className="h-41 w-104 gap-6"
           aria-expanded={filtersOpen}
           aria-controls="exchange-filters"
           onClick={() => setFiltersOpen((open) => !open)}
         >
-          <SlidersHorizontal size={13} strokeWidth={1.75} aria-hidden />
+          <SlidersHorizontal size={14} strokeWidth={1.75} aria-hidden />
           Filters
           {filterCount > 0 && (
             <span className="tabular-nums">({filterCount})</span>
@@ -168,7 +170,7 @@ export function ListingFilters({
       {filtersOpen && (
         <div
           id="exchange-filters"
-          className="rounded-6 border-x-line bg-x-card flex flex-wrap items-end gap-12 border p-16"
+          className="border-x-line bg-x-card flex flex-wrap items-end gap-12 rounded-[7px] border p-16"
         >
           {filterSelect(
             "status",

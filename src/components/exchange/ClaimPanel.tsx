@@ -38,14 +38,13 @@ function RequestClaim({
   if (!composing) {
     return (
       <>
-        <p className="text-gray-2">
+        <p>
           Want your chapter to take this on? {listing.sourcingChapter.name} will
           review your request.
         </p>
         <Button
           variant="brand"
-          size="lg"
-          className="w-full"
+          className="h-41 w-full px-12"
           onClick={() => setComposing(true)}
         >
           Claim this project
@@ -92,7 +91,12 @@ function RequestClaim({
         />
       </FormField>
       <div className="flex gap-8">
-        <Button type="submit" variant="brand" disabled={pending}>
+        <Button
+          type="submit"
+          variant="brand"
+          className="h-36 px-12"
+          disabled={pending}
+        >
           {pending ? "Sending…" : "Send request"}
         </Button>
         <Button
@@ -129,7 +133,7 @@ export function ClaimPanel({
 }) {
   const claim = listing.activeClaim;
   const chapter = claim && (
-    <strong className="text-gray-1">{claim.claimingChapter.name}</strong>
+    <strong className="font-semibold">{claim.claimingChapter.name}</strong>
   );
 
   let body: ReactNode;
@@ -143,12 +147,12 @@ export function ClaimPanel({
     case "review":
       body = (
         <>
-          <p className="text-gray-2">
+          <p>
             {chapter} requested this project on {formatDate(claim!.requestedAt)}
             .
           </p>
           {claim!.message && (
-            <blockquote className="border-separator text-gray-2 border-l-2 pl-12 whitespace-pre-line">
+            <blockquote className="border-x-line text-x-ink border-l-2 pl-12 whitespace-pre-line">
               {claim!.message}
             </blockquote>
           )}
@@ -160,7 +164,7 @@ export function ClaimPanel({
     case "requested":
       body = (
         <>
-          <p className="text-gray-2">
+          <p>
             Your chapter requested this project on{" "}
             {formatDate(claim!.requestedAt)}. {listing.sourcingChapter.name} has
             been notified.
@@ -173,7 +177,7 @@ export function ClaimPanel({
     case "claimed-by-you":
       body = (
         <>
-          <p className="text-gray-2">
+          <p>
             Your chapter is working on this project. The client&apos;s contact
             details are below.
           </p>
@@ -185,7 +189,7 @@ export function ClaimPanel({
     case "claimed-from-you":
       body = (
         <>
-          <p className="text-gray-2">
+          <p>
             {chapter} is working on this project
             {claim!.resolvedAt &&
               ` (approved ${formatDate(claim!.resolvedAt)})`}
@@ -198,7 +202,7 @@ export function ClaimPanel({
 
     case "unclaimed":
       body = (
-        <p className="text-gray-2">
+        <p>
           No chapter has claimed this yet. {listing.sourcingChapter.name}
           &apos;s leads get an email when one does.
         </p>
@@ -207,7 +211,7 @@ export function ClaimPanel({
 
     case "info":
       body = (
-        <p className="text-gray-2">
+        <p>
           {claim ? (
             <>
               {chapter}{" "}
@@ -226,8 +230,10 @@ export function ClaimPanel({
   }
 
   return (
-    <Card className="rounded-6 border-x-line bg-x-card space-y-12 p-20">
-      <h2 className="text-x-navy text-xl font-semibold">Claim</h2>
+    <Card className="border-x-line bg-x-card text-x-ink space-y-12 rounded-[7px] p-20 text-[14px] leading-[19px]">
+      <h2 className="text-x-navy text-[18px] leading-[22px] font-[700]">
+        Claim
+      </h2>
       {body}
     </Card>
   );

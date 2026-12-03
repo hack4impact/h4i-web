@@ -6,6 +6,7 @@ import {
   ExchangeHeader,
   ExchangePage,
   ExchangeTabs,
+  XHeading,
 } from "@/components/exchange/ExchangeShell";
 import { CHAPTER_LEADERSHIP_ROLES, hasRole } from "@/lib/auth/roles";
 import { getViewer } from "@/lib/graphql/handler";
@@ -60,31 +61,31 @@ function ClaimRow({
       <td className="px-16 py-14">
         <Link
           href={`/exchange/${claim.listing.id}`}
-          className="text-x-navy text-lg font-semibold hover:underline"
+          className="text-x-navy text-[14px] font-semibold hover:underline"
         >
           {claim.listing.title}
         </Link>
         {showSourcingChapter && (
-          <p className="text-gray-3 mt-2">
+          <p className="text-x-ink mt-2 text-[12px]">
             For {claim.listing.sourcingChapter.name}
           </p>
         )}
         {claim.message && (
-          <blockquote className="border-x-line text-gray-2 mt-6 max-w-[60ch] border-l-2 pl-10 whitespace-pre-line">
+          <blockquote className="border-x-line text-x-ink mt-6 max-w-[60ch] border-l-2 pl-10 text-[12px] leading-[17px] whitespace-pre-line">
             {claim.message}
           </blockquote>
         )}
       </td>
-      <td className="text-gray-1 px-16 py-14">
+      <td className="text-x-ink px-16 py-14 text-[13px]">
         <span className="sr-only">
           {direction === "INCOMING" ? "Requested by " : "Posted by "}
         </span>
         {otherChapter}
       </td>
-      <td className="text-gray-2 px-16 py-14 whitespace-nowrap tabular-nums">
+      <td className="text-x-ink px-16 py-14 text-[13px] whitespace-nowrap tabular-nums">
         {formatDate(claim.requestedAt)}
         {claim.resolvedAt && (
-          <span className="text-gray-3 block text-sm">
+          <span className="text-x-ink/70 block text-[11px]">
             updated {formatDate(claim.resolvedAt)}
           </span>
         )}
@@ -96,7 +97,10 @@ function ClaimRow({
         {actions.length > 0 ? (
           <ClaimActions claimId={claim.id} actions={actions} />
         ) : (
-          <Link href={`/exchange/${claim.listing.id}`} className="btn">
+          <Link
+            href={`/exchange/${claim.listing.id}`}
+            className="btn btn-x btn-x-outline h-28 px-10 text-[13px]"
+          >
             View
           </Link>
         )}
@@ -147,7 +151,7 @@ export default async function ClaimsPage({
       />
       <nav
         aria-label="Requests"
-        className="border-x-line mt-20 flex gap-20 border-b"
+        className="border-x-line mt-24 flex gap-20 border-b"
       >
         {tabs.map((t) => (
           <Link
@@ -155,10 +159,10 @@ export default async function ClaimsPage({
             href={`/exchange/claims?tab=${t.param}`}
             aria-current={t === tab ? "page" : undefined}
             className={cn(
-              "-mb-px border-b-2 py-8 text-lg",
+              "-mb-px border-b-2 py-8 text-[14px]",
               t === tab
-                ? "text-x-navy border-(--color-x-blue)"
-                : "text-gray-3 hover:text-x-navy border-transparent"
+                ? "text-x-navy border-(--color-x-navy) font-semibold"
+                : "text-x-ink hover:text-x-navy border-transparent"
             )}
           >
             {t.label}
@@ -172,32 +176,30 @@ export default async function ClaimsPage({
         ))}
       </nav>
 
-      <section className="rounded-6 border-x-line bg-x-card mt-20 overflow-x-auto border">
-        <h2 className="text-x-navy px-16 pt-16 text-xl font-semibold">
-          {tab.label}
-        </h2>
-        <p className="text-gray-2 px-16 pt-2 pb-12">
+      <section className="border-x-line bg-x-card mt-24 overflow-x-auto rounded-[7px] border">
+        <XHeading className="px-16 pt-18">{tab.label}</XHeading>
+        <p className="text-x-ink px-16 pt-4 pb-14 text-[13px]">
           {incomingTab
             ? "Chapters interested in your published projects. Approve or reject each request."
             : "Projects your chapter asked to take on."}
         </p>
         {claims.length === 0 ? (
-          <p className="text-gray-3 border-x-line border-t px-16 py-24">
+          <p className="text-x-ink border-x-line border-t px-16 py-24 text-[13px]">
             {incomingTab
               ? "No requests yet. You'll get an email when a chapter asks for one of your projects."
               : "Your chapter hasn't requested any projects yet."}
           </p>
         ) : (
           <table className="w-full min-w-[760px] text-left">
-            <thead className="bg-x-canvas text-gray-3">
+            <thead className="bg-x-panel text-x-ink text-[12px]">
               <tr>
-                <th className="px-16 py-8 font-normal">Project</th>
-                <th className="px-16 py-8 font-normal">
+                <th className="px-16 py-10 font-semibold">Project</th>
+                <th className="px-16 py-10 font-semibold">
                   {incomingTab ? "Requested by" : "Posted by"}
                 </th>
-                <th className="px-16 py-8 font-normal">Date requested</th>
-                <th className="px-16 py-8 font-normal">Status</th>
-                <th className="px-16 py-8 font-normal">Action</th>
+                <th className="px-16 py-10 font-semibold">Date requested</th>
+                <th className="px-16 py-10 font-semibold">Status</th>
+                <th className="px-16 py-10 font-semibold">Action</th>
               </tr>
             </thead>
             <tbody>

@@ -58,14 +58,30 @@
   );
   --color-inverse: light-dark(black, white);
 
-  /* Project Exchange palette, from the IMA 2026 design */
-  --color-x-navy: light-dark(#2d4873, #b9cdea);
-  --color-x-blue: light-dark(#4c7db8, #6f9bd2);
-  --color-x-blue-pressed: light-dark(#3f6aa0, #5c88c0);
-  --color-x-sky: light-dark(#dfebf7, #24344a);
-  --color-x-canvas: light-dark(#f5f8fd, #1d2129);
+  /* Project Exchange palette, read from the IMA 2026 Figma file */
+  --color-x-navy: light-dark(#234a76, #b9cdea);
+  --color-x-ink: light-dark(#233344, #d5dde8);
+  --color-x-blue: light-dark(#397fbe, #5f9bd3);
+  --color-x-blue-pressed: light-dark(#2f6ba3, #4f8ac2);
+  --color-x-canvas: light-dark(#f0f7ff, #1d2129);
+  --color-x-canvas-end: light-dark(#ffffff, #1d2129);
   --color-x-card: light-dark(#ffffff, #262a33);
-  --color-x-line: light-dark(#d9e2ee, #343a46);
+  --color-x-line: light-dark(#b8c7d8, #3b4352);
+  --color-x-image-line: light-dark(#dcecf9, #343a46);
+  --color-x-panel: light-dark(#f4f8fc, #232833);
+  --color-x-secondary: light-dark(#e3e3e3, #3a3f48);
+  --color-x-sky: light-dark(#e1ecf8, #24344a);
+  --color-x-skill-fg: light-dark(#465c81, #a9bfdc);
+  --color-x-cat-bg: light-dark(#e5f0e9, #22362a);
+  --color-x-cat-fg: light-dark(#51765d, #9ccaa9);
+  --color-x-green-bg: light-dark(#e5f2ea, #1f3a2a);
+  --color-x-green-fg: light-dark(#286447, #9fd6b4);
+  --color-x-orange-bg: light-dark(#fcecdb, #3d2c1c);
+  --color-x-orange-fg: light-dark(#9a5616, #f0c08f);
+  --color-x-blue-bg: light-dark(#e1ecf8, #24344a);
+  --color-x-blue-fg: light-dark(#2d5c8f, #a9c6e8);
+  --color-x-grey-bg: light-dark(#eceff3, #2e333c);
+  --color-x-grey-fg: light-dark(#5b6677, #b3bcc8);
 
   /* Blue palette */
   --color-brand: oklch(74% 0.104 258);
@@ -101,7 +117,7 @@
   /* Fonts */
   --font-sans: "Inclusive Sans", system-ui, sans-serif;
   /* Serif display face for Project Exchange page titles (IMA 2026 design). */
-  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-baskervville), Georgia, "Times New Roman", serif;
 
   /* Line heights */
   --leading-base: 16px;
@@ -323,17 +339,18 @@
   }
 
   /* High contrast button */
-  /* Primary action in the Project Exchange (design blue) */
+  /* Project Exchange buttons (IMA 2026 design): 7px radius, 14px text */
+  .btn-brand,
+  .btn-x {
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: var(--font-weight-regular);
+  }
+
   .btn-brand {
     color: #fff;
     background-color: var(--color-x-blue);
     outline: none;
-  }
-
-  .btn-brand:focus-visible,
-  .btn-brand:has(:focus-visible) {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
   }
 
   .btn-brand:not([data-disabled]):not([data-dimmed]):active {
@@ -342,6 +359,27 @@
 
   .btn-brand[data-disabled] {
     opacity: 0.6;
+  }
+
+  /* Secondary: grey fill, ink border (the design's "Saved" button) */
+  .btn-x {
+    color: var(--color-x-ink);
+    background-color: var(--color-x-secondary);
+    outline: 1px solid var(--color-x-ink);
+    outline-offset: -1px;
+  }
+
+  /* Outline: white fill, ink border (the design's "Filters" button) */
+  .btn-x-outline {
+    background-color: var(--color-x-card);
+  }
+
+  .btn-brand:focus-visible,
+  .btn-brand:has(:focus-visible),
+  .btn-x:focus-visible,
+  .btn-x:has(:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
   }
 
   .btn-high-contrast {
@@ -496,4 +534,25 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Form fields on Project Exchange pages (IMA 2026 design): white fill, card
+   border, 7px radius, 14px text. Unlayered so it wins over the shared field
+   utilities; the search box styles itself. */
+.x-form
+  :is(
+    input:not([type="search"], [type="checkbox"], [type="radio"]),
+    textarea,
+    select
+  ) {
+  background-color: var(--color-x-card);
+  border-color: var(--color-x-line);
+  border-radius: 7px;
+  color: var(--color-x-ink);
+  font-size: 14px;
+}
+
+.x-form
+  :is(input:not([type="search"], [type="checkbox"], [type="radio"]), select) {
+  height: 36px;
 }

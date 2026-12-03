@@ -87,7 +87,8 @@ export function ClaimActions({
           {actions.map((action, index) => (
             <Button
               key={action}
-              variant={index === 0 ? "brand" : "default"}
+              variant={index === 0 ? "brand" : "x-outline"}
+              className="h-28 px-10 text-[13px]"
               onClick={() => act(action)}
               disabled={pending}
             >

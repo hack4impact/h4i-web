@@ -6,6 +6,7 @@ import {
   ExchangeHeader,
   ExchangePage,
   ExchangeTabs,
+  XHeading,
 } from "@/components/exchange/ExchangeShell";
 import { CHAPTER_LEADERSHIP_ROLES, hasRole } from "@/lib/auth/roles";
 import { getViewer } from "@/lib/graphql/handler";
@@ -75,22 +76,22 @@ export default async function ExploreProjectsPage({
         subtitle="Find opportunities that fit your chapter."
         actions={
           canPost && (
-            <Link href="/exchange/new" className="btn btn-brand btn-lg">
+            <Link href="/exchange/new" className="btn btn-brand h-41 px-12">
               <Plus size={12} strokeWidth={1.75} />
               Post a project
             </Link>
           )
         }
       />
-      <div className="pt-20">
+      <div className="pt-28">
         <ListingFilters query={query} chapters={chapters} />
       </div>
-      <section aria-labelledby="all-projects" className="pt-24">
-        <div className="flex items-baseline justify-between pb-12">
-          <h2 id="all-projects" className="text-x-navy text-xl font-semibold">
+      <section aria-labelledby="all-projects" className="pt-28">
+        <div className="flex items-baseline justify-between pb-18">
+          <XHeading id="all-projects" className="font-semibold">
             {filtered ? "Results" : "All projects"}
-          </h2>
-          <span className="text-gray-3 tabular-nums" aria-live="polite">
+          </XHeading>
+          <span className="text-x-ink tabular-nums" aria-live="polite">
             {firstPage.totalCount.toLocaleString()}{" "}
             {firstPage.totalCount === 1 ? "project" : "projects"}
           </span>

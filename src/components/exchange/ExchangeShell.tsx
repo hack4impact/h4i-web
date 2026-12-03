@@ -2,9 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-// Page chrome for the Project Exchange, following the IMA 2026 design: a light
-// blue canvas, a serif page title, and Discover / My Chapter tabs. The app's
-// shared sidebar stays in place around it.
+// Page chrome for the Project Exchange, following the IMA 2026 design: a pale
+// blue-to-white canvas, 68px side margins on a 1280px frame, Baskervville
+// titles, and Discover / My Chapter tabs. The app's shared sidebar stays.
 
 export function ExchangePage({
   children,
@@ -14,11 +14,16 @@ export function ExchangePage({
   className?: string;
 }) {
   return (
-    <div className="bg-x-canvas h-full overflow-y-auto">
-      <div
-        className={cn("mx-auto max-w-[1180px] px-32 pt-24 pb-48", className)}
-      >
-        {children}
+    <div className="h-full overflow-y-auto">
+      <div className="from-x-canvas to-x-canvas-end min-h-full bg-linear-to-b">
+        <div
+          className={cn(
+            "x-form text-x-ink mx-auto max-w-[1280px] px-24 pt-24 pb-56 text-[14px] leading-[19px] md:px-68",
+            className
+          )}
+        >
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -35,7 +40,7 @@ export function ExchangeTabs({
   showMyChapter: boolean;
 }) {
   const tabs: { id: ExchangeTab; href: string; label: string }[] = [
-    { id: "discover", href: "/exchange", label: "Discover projects" },
+    { id: "discover", href: "/exchange", label: "Discover Projects" },
     ...(showMyChapter
       ? [
           {
@@ -54,10 +59,10 @@ export function ExchangeTabs({
           href={tab.href}
           aria-current={tab.id === active ? "page" : undefined}
           className={cn(
-            "rounded-4 px-10 py-6 text-lg outline-none focus-visible:outline-2 focus-visible:outline-(--color-focus)",
+            "rounded-[7px] px-10 py-6 text-[13px] outline-none focus-visible:outline-2 focus-visible:outline-(--color-focus)",
             tab.id === active
               ? "bg-x-sky text-x-navy"
-              : "text-gray-2 hover:text-x-navy"
+              : "text-x-ink hover:text-x-navy"
           )}
         >
           {tab.label}
@@ -67,6 +72,7 @@ export function ExchangeTabs({
   );
 }
 
+// Page title (Baskervville Bold Italic 48px) and subtitle (14px).
 export function ExchangeHeader({
   title,
   subtitle,
@@ -86,26 +92,64 @@ export function ExchangeHeader({
       )}
     >
       <div className="min-w-0">
-        <h1 className="font-display text-x-navy text-[40px] leading-[48px] font-semibold italic">
+        <h1 className="font-display text-x-navy text-[48px] leading-[1.1] font-[700] italic">
           {title}
         </h1>
-        {subtitle && <p className="text-gray-2 mt-4 text-lg">{subtitle}</p>}
+        {subtitle && (
+          <p className="text-x-ink mt-8 text-[14px] leading-none">{subtitle}</p>
+        )}
       </div>
-      {actions && <div className="flex items-center gap-8">{actions}</div>}
+      {actions && <div className="flex items-center gap-10">{actions}</div>}
     </header>
   );
 }
 
-// Small tag, like the design's skill and category chips.
-export function Chip({ children }: { children: ReactNode }) {
+// Section heading inside an Exchange page (Inclusive Sans Bold ~21px).
+export function XHeading({
+  children,
+  className,
+  id,
+}: {
+  children: ReactNode;
+  className?: string;
+  id?: string;
+}) {
   return (
-    <span className="rounded-3 bg-x-sky text-x-navy inline-flex h-18 items-center px-6 text-sm">
+    <h2
+      id={id}
+      className={cn(
+        "text-x-navy text-[21px] leading-[25px] font-[700] tracking-[-0.41px]",
+        className
+      )}
+    >
+      {children}
+    </h2>
+  );
+}
+
+// Tag chips from the design: blue for skills, green for categories.
+export function Chip({
+  children,
+  tone = "category",
+}: {
+  children: ReactNode;
+  tone?: "skill" | "category";
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex h-23 items-center rounded-[7px] px-8 text-[12px] leading-none font-semibold whitespace-nowrap",
+        tone === "skill"
+          ? "bg-x-sky text-x-skill-fg"
+          : "bg-x-cat-bg text-x-cat-fg"
+      )}
+    >
       {children}
     </span>
   );
 }
 
-// White rounded panel used for boxes on Exchange pages.
+// White panel with the card border (#B8C7D8) and 7px radius.
 export function XCard({
   className,
   children,
@@ -117,7 +161,10 @@ export function XCard({
 }) {
   return (
     <Tag
-      className={cn("rounded-6 border-x-line bg-x-card border p-20", className)}
+      className={cn(
+        "border-x-line bg-x-card rounded-[7px] border p-20",
+        className
+      )}
     >
       {children}
     </Tag>

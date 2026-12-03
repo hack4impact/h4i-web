@@ -20,7 +20,7 @@ export default function ExchangeLoading() {
       </div>
       <div className="grid grid-cols-1 gap-16 px-32 pt-40 md:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 6 }, (_, index) => (
-          <div key={index} className="border-separator border">
+          <div key={index} className="border-x-line border">
             <Skeleton className="h-96" />
             <div className="space-y-8 p-16">
               <Skeleton className="h-10 w-1/2" />

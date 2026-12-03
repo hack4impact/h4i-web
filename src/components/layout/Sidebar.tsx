@@ -18,6 +18,9 @@ import { cn } from "@/lib/utils";
 export type SidebarUser = {
   email: string;
   role: string;
+  // From the viewer's directory profile, when they have one.
+  name?: string | null;
+  profileHref?: string | null;
 };
 
 /** "ada@x.org" -> "AD". Users have no name column, so initials come from the email. */
@@ -35,8 +38,14 @@ function UserMenu({ user }: { user: SidebarUser }) {
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
 
-  const initials = initialsFromEmail(user.email);
-  const name = formatRole(user.role);
+  const initials = user.name
+    ? user.name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() ?? "")
+        .join("")
+    : initialsFromEmail(user.email);
+  const name = user.name || formatRole(user.role);
   const email = user.email;
 
   async function handleSignOut() {
@@ -82,8 +91,8 @@ function UserMenu({ user }: { user: SidebarUser }) {
         >
           <Menu.Popup className="menu-popup max-w-224">
             <div className="flex flex-col gap-2 px-12 py-4">
-              <span className="text-gray-3">Signed in as</span>
-              <span className="text-gray-1 truncate">{email}</span>
+              <span className="text-x-ink/70">Signed in as</span>
+              <span className="text-x-navy truncate">{email}</span>
             </div>
             <div className="menu-separator mx-0" />
             <Menu.Item
@@ -172,7 +181,10 @@ export function Sidebar({ user }: { user: SidebarUser }) {
             href="/members"
             label="Member Directory"
             icon={<Users {...icon} />}
-            excludes={["/members/me"]}
+            excludes={[
+              "/members/me",
+              ...(user.profileHref ? [user.profileHref] : []),
+            ]}
           />
           {admin && (
             <NavItem
@@ -186,6 +198,7 @@ export function Sidebar({ user }: { user: SidebarUser }) {
             href="/members/me"
             label="My Profile"
             icon={<CircleUserRound {...icon} />}
+            matches={user.profileHref ? [user.profileHref] : []}
           />
         </nav>
         <div className="border-x-line shrink-0 sm:border-t sm:pt-12">

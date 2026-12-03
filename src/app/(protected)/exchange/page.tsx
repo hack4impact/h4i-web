@@ -39,7 +39,7 @@ export default async function ExploreProjectsPage({
       icon={SearchX}
       title="No projects match"
       action={
-        <Link href="/exchange" className="btn">
+        <Link href="/exchange" className="btn btn-x btn-x-outline h-41 px-16">
           Clear search and filters
         </Link>
       }
@@ -53,11 +53,14 @@ export default async function ExploreProjectsPage({
       title="No open projects right now"
       action={
         canPost ? (
-          <Link href="/exchange/new" className="btn btn-brand">
+          <Link href="/exchange/new" className="btn btn-brand h-41 px-16">
             Post a project
           </Link>
         ) : (
-          <Link href="/exchange?status=ALL" className="btn">
+          <Link
+            href="/exchange?status=ALL"
+            className="btn btn-x btn-x-outline h-41 px-16"
+          >
             See matched and past projects
           </Link>
         )

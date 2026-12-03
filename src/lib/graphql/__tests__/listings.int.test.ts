@@ -6,7 +6,7 @@ import {
   toListingView,
   type Viewer,
 } from "@/lib/sourced-projects/contact-gating";
-import { ADMIN, LEAD, run, VOLUNTEER } from "./helpers";
+import { ADMIN, LEAD, OUTSIDE_VOLUNTEER, run, VOLUNTEER } from "./helpers";
 
 const LISTING_FIELDS = /* GraphQL */ `
   id
@@ -119,13 +119,38 @@ describe("listings query", () => {
   });
 
   it("never exposes contact fields to a volunteer", async () => {
-    const { nodes, rawPages } = await fetchAllListings(VOLUNTEER);
+    const { nodes, rawPages } = await fetchAllListings(OUTSIDE_VOLUNTEER);
     const secrets = await gatedValuesInDb();
     expect(secrets.length).toBeGreaterThan(0);
 
     for (const node of nodes) expect(node.contact).toBeNull();
     for (const raw of rawPages) {
       for (const secret of secrets) expect(raw).not.toContain(secret);
+    }
+  });
+
+  it("shows a volunteer the contact only where their chapter's claim was approved", async () => {
+    const approved = await db.sourcedProject.findMany({
+      where: {
+        withdrawnAt: null,
+        claims: {
+          some: { status: "APPROVED", claimingChapterId: VOLUNTEER.chapterId! },
+        },
+      },
+      select: { id: true, clientContactEmail: true },
+    });
+    expect(approved.length).toBeGreaterThan(0);
+    const approvedIds = new Set(approved.map((row) => row.id));
+
+    const { nodes } = await fetchAllListings(VOLUNTEER);
+    for (const node of nodes) {
+      if (approvedIds.has(node.id)) {
+        expect(node.contact?.clientContactEmail).toBe(
+          approved.find((row) => row.id === node.id)!.clientContactEmail
+        );
+      } else {
+        expect(node.contact).toBeNull();
+      }
     }
   });
 
@@ -157,7 +182,7 @@ describe("listing query", () => {
     const row = await db.sourcedProject.findFirstOrThrow({
       where: { withdrawnAt: null },
     });
-    const result = await run(LISTING, VOLUNTEER, { id: row.id });
+    const result = await run(LISTING, OUTSIDE_VOLUNTEER, { id: row.id });
     const { raw } = result;
 
     expect(result.errors).toBeUndefined();

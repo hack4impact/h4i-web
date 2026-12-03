@@ -402,12 +402,20 @@ export async function createOwnProfile(
       );
     }
 
+    // The owner can't choose a chapter (Nationals assign it), but a new
+    // profile starts in the chapter their account already belongs to.
+    const account = await tx.user.findUnique({
+      where: { id: actor.userId },
+      select: { chapterId: true },
+    });
+
     const data = {
       ...ownerProfileFieldsToData(fields),
       // Array columns are non-nullable; an omitted list means empty, not unset.
       skills: fields.skills ?? [],
       interests: fields.interests ?? [],
       userId: actor.userId,
+      chapterId: account?.chapterId ?? null,
       approvalStatus: "PENDING" as DirectoryApprovalStatus,
       directoryOptIn: false,
       adminHidden: false,

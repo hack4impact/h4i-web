@@ -118,7 +118,7 @@ it("covers project browsing, mobile keyboard use and Lead/Admin publishing", asy
       await p.getByRole("combobox", { name: "Chapter", exact: true }).count(),
       0
     );
-    await p.getByText("Filter", { exact: true }).click();
+    await p.getByText("Filters", { exact: true }).click();
     assert.ok(
       !(
         await p
@@ -129,7 +129,7 @@ it("covers project browsing, mobile keyboard use and Lead/Admin publishing", asy
     await p.getByRole("link", { name: "Next page", exact: true }).click();
     await settle(p, { page: "2", q: prefix, sort: "name", page_size: "2" });
     assert.equal(await region.locator("li").count(), 2);
-    await p.getByText("Filter", { exact: true }).click();
+    await p.getByText("Filters", { exact: true }).click();
     await p
       .getByRole("combobox", { name: "Chapter", exact: true })
       .selectOption(own);

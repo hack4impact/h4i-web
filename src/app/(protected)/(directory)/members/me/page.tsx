@@ -17,9 +17,9 @@ export default async function MyProfilePage() {
   if (member) redirect(`/members/member/${encodeURIComponent(member.id)}`);
   if (alumni) redirect(`/members/alumni/${encodeURIComponent(alumni.id)}`);
   return (
-    <ExchangePage className="max-w-[860px]">
+    <ExchangePage>
       <ExchangeHeader
-        title="My profile"
+        title="My Profile"
         subtitle="You don't have a directory profile yet."
       />
       <XCard className="mt-24 space-y-12 p-24 text-[14px]">

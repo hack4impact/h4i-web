@@ -103,7 +103,9 @@ test("a chapter lead posts a project", async ({ browser }) => {
   await expect(page).toHaveURL(/\/exchange\/(?!new)[^/]+$/);
   listingPath = new URL(page.url()).pathname;
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
-  await expect(page.getByText("No chapter has claimed this yet")).toBeVisible();
+  await expect(
+    page.getByText("No chapter has requested this yet")
+  ).toBeVisible();
   await page.context().close();
 });
 
@@ -123,11 +125,11 @@ test("a member finds it, but the client contact is locked", async ({
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
   await expect(
-    page.getByText("Only chapter leads and admins can see the client")
+    page.getByText("Chapter leads, admins and the chapter matched")
   ).toBeVisible();
   await expect(page.getByText(clientEmail)).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Claim this project" })
+    page.getByRole("button", { name: "Request this project" })
   ).toHaveCount(0);
   await page.context().close();
 });
@@ -135,7 +137,7 @@ test("a member finds it, but the client contact is locked", async ({
 test("another chapter's lead claims it", async ({ browser }) => {
   const page = await signIn(browser, USERS.uiucLead);
   await openListing(page);
-  await page.getByRole("button", { name: "Claim this project" }).click();
+  await page.getByRole("button", { name: "Request this project" }).click();
   await page
     .getByLabel(/Message to UC Berkeley/)
     .fill("Four of us can start in January.");
@@ -162,7 +164,7 @@ test("the sourcing chapter approves it from My Chapter", async ({
   await expect(row).toContainText("Four of us can start in January.");
   await row.getByRole("button", { name: "Approve" }).click();
   await expect(
-    row.getByRole("button", { name: "Release project" })
+    row.getByRole("button", { name: "Give up match" })
   ).toBeVisible();
 
   await openListing(page);
@@ -190,6 +192,15 @@ test("the claiming chapter's lead sees the client contact", async ({
   await expect(
     page.getByText("Your chapter is working on this project")
   ).toBeVisible();
+  await expect(page.getByRole("link", { name: clientEmail })).toBeVisible();
+  await page.context().close();
+});
+
+test("a member of the matched chapter sees the client contact too", async ({
+  browser,
+}) => {
+  const page = await signIn(browser, USERS.uiucMember);
+  await openListing(page);
   await expect(page.getByRole("link", { name: clientEmail })).toBeVisible();
   await page.context().close();
 });

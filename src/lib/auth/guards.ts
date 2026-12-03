@@ -1,6 +1,5 @@
-import { HOME_PATH } from "@/lib/home";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getSessionFromRequest, getCurrentSession } from "@/lib/auth/session";
 import { hasRole } from "@/lib/auth/roles";
 import type { AppRole } from "@/types";
@@ -35,12 +34,15 @@ export async function requireSession() {
   return session;
 }
 
-/** For pages only certain roles may see. Wrong role goes to the home page. */
+/**
+ * For pages only certain roles may see. The wrong role gets the "not
+ * available" page rather than a silent bounce elsewhere.
+ */
 export async function requireRole(allowed: readonly AppRole[]) {
   const session = await requireSession();
 
   if (!hasRole(session.user.role, allowed)) {
-    redirect(HOME_PATH);
+    notFound();
   }
 
   return session;

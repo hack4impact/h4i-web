@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ListingForm } from "@/components/exchange/ListingForm";
 import {
+  Breadcrumbs,
   ExchangeHeader,
   ExchangePage,
   ExchangeTabs,
@@ -29,13 +30,22 @@ export default async function EditListingPage({
   }
 
   return (
-    <ExchangePage className="max-w-[860px]">
-      <ExchangeTabs active={null} showMyChapter />
+    <ExchangePage className="max-w-[1100px] pb-0">
+      <div className="flex flex-wrap items-center justify-between gap-12">
+        <Breadcrumbs
+          items={[
+            { label: "Project Exchange", href: "/exchange" },
+            { label: listing.title, href: `/exchange/${listing.id}` },
+            { label: "Edit" },
+          ]}
+        />
+        <ExchangeTabs active={null} showMyChapter />
+      </div>
       <ExchangeHeader
-        title="Edit Project"
+        title="Edit Project Details"
         subtitle="Saving also marks the listing as verified today."
       />
-      <div className="pt-20">
+      <div className="pt-36">
         <ListingForm listing={listing} />
       </div>
     </ExchangePage>

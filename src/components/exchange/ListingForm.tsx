@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type ReactNode } from "react";
-import { Lock, Plus, TriangleAlert, X } from "lucide-react";
+import { Lock, Plus, Trash2, TriangleAlert } from "lucide-react";
 import type { CauseArea, LinkType } from "@prisma/client";
 import { CoverImage } from "@/components/exchange/CoverImage";
 import { Button } from "@/components/ui/Button";
@@ -128,19 +128,21 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="space-y-16">
+    <section className="space-y-20">
       <div className="space-y-4">
-        <h2 className="text-x-navy text-[21px] leading-[25px] font-[700] tracking-[-0.41px]">
+        <h2 className="text-x-navy text-[24px] leading-[30px] font-[700] tracking-[-0.41px]">
           {title}
         </h2>
-        {description && <p className="text-gray-3">{description}</p>}
+        {description && (
+          <p className="text-x-ink/75 text-[13px]">{description}</p>
+        )}
       </div>
       {children}
     </section>
   );
 }
 
-const Optional = () => <span className="text-gray-3"> (optional)</span>;
+const Optional = () => <span className="text-x-ink/70"> (optional)</span>;
 
 // Post a new listing, or edit one when `listing` is given. Admins have no
 // chapter, so creating as an admin also needs `chapters` to pick from.
@@ -290,9 +292,12 @@ export function ListingForm({
       onSubmit={handleSubmit}
       errors={errors}
       noValidate
-      className="border-x-line bg-x-card text-x-ink max-w-[760px] gap-32 rounded-[7px] border p-24 text-[14px]"
+      className="text-x-ink gap-48 text-[14px]"
     >
-      <Section title="Project">
+      <Section
+        title="Project"
+        description="What other chapters see when they browse the Exchange."
+      >
         {chapters && (
           <FormField name="sourcingChapterId">
             <FormLabel>Sourcing chapter</FormLabel>
@@ -337,7 +342,8 @@ export function ListingForm({
         })}
         {textField("scope", "Scope", {
           rows: 4,
-          description: "What's in and out of scope for the claiming chapter.",
+          description:
+            "What's in and out of scope for the chapter that takes it on.",
           warnOnContactInfo: true,
         })}
         {textField("coverImageUrl", "Cover photo link", {
@@ -361,7 +367,7 @@ export function ListingForm({
         {textField("handoffNotes", "Handoff notes", {
           rows: 4,
           description:
-            "What the claiming chapter should know: history, open questions, next steps.",
+            "What the chapter that takes it on should know: history, open questions, next steps.",
           warnOnContactInfo: true,
         })}
       </Section>
@@ -420,7 +426,7 @@ export function ListingForm({
                 <Button
                   type="button"
                   variant="ghost"
-                  className="h-32 w-32"
+                  className="text-x-ink hover:text-red h-36 w-36"
                   aria-label={`Remove link ${index + 1}`}
                   onClick={() =>
                     setLinks((current) =>
@@ -429,7 +435,7 @@ export function ListingForm({
                   }
                   disabled={pending}
                 >
-                  <X size={12} strokeWidth={1.75} />
+                  <Trash2 size={16} strokeWidth={1.75} />
                 </Button>
               </li>
             ))}
@@ -438,10 +444,12 @@ export function ListingForm({
         {links.length < MAX_LINKS && (
           <Button
             type="button"
+            variant="x-outline"
+            className="h-41 w-full gap-6"
             onClick={() => setLinks((current) => [...current, linkRow()])}
             disabled={pending}
           >
-            <Plus size={12} strokeWidth={1.75} />
+            <Plus size={15} strokeWidth={1.75} />
             Add link
           </Button>
         )}
@@ -452,7 +460,7 @@ export function ListingForm({
         description={
           <span className="inline-flex items-center gap-4">
             <Lock size={11} strokeWidth={1.75} />
-            Only chapter leads and admins can see this section.
+            Only chapter leads, admins and the matched chapter see this section.
           </span>
         }
       >
@@ -472,26 +480,27 @@ export function ListingForm({
         })}
       </Section>
 
-      <div className="border-x-line flex flex-col gap-12 border-t pt-24">
-        {formError && (
-          <p role="alert" className="text-red">
-            {formError}
-          </p>
-        )}
-        <div className="flex items-center gap-8">
-          <Button
-            type="submit"
-            variant="brand"
-            className="h-41 px-16"
-            disabled={pending}
-          >
-            {pending ? "Saving…" : listing ? "Save changes" : "Post project"}
-          </Button>
-          <Link href={cancelHref} className="btn btn-x h-41 px-16">
-            Cancel
-          </Link>
-        </div>
-      </div>
+      {formError && (
+        <p
+          role="alert"
+          className="border-red bg-x-card rounded-[7px] border p-14 text-[14px]"
+        >
+          {formError}
+        </p>
+      )}
+      <footer className="border-x-line bg-x-card/95 sticky bottom-0 z-20 -mx-24 flex flex-wrap items-center justify-end gap-8 border-t px-24 py-14 backdrop-blur md:-mx-68 md:px-68">
+        <Link href={cancelHref} className="btn btn-x h-41 px-16">
+          Cancel
+        </Link>
+        <Button
+          type="submit"
+          variant="brand"
+          className="h-41 px-16"
+          disabled={pending}
+        >
+          {pending ? "Saving…" : listing ? "Save changes" : "Post project"}
+        </Button>
+      </footer>
     </Form>
   );
 }

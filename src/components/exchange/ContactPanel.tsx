@@ -46,8 +46,8 @@ export function ContactPanel({ contact }: { contact: ListingContact | null }) {
         </dl>
       ) : (
         <p className="mt-12">
-          Only chapter leads and admins can see the client&apos;s contact
-          details. Ask your chapter lead if you need them.
+          Chapter leads, admins and the chapter matched to this project can see
+          the client&apos;s contact details.
         </p>
       )}
     </Card>

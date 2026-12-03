@@ -6,6 +6,12 @@ export const VOLUNTEER: Viewer = {
   role: "MEMBER",
   chapterId: "chapter-uiuc",
 };
+// A member of a chapter with no approved claims in the seed.
+export const OUTSIDE_VOLUNTEER: Viewer = {
+  id: "seed-user-volunteer-berkeley",
+  role: "MEMBER",
+  chapterId: "chapter-berkeley",
+};
 export const LEAD: Viewer = {
   id: "seed-user-lead-berkeley",
   role: "CHAPTER_LEAD",

@@ -199,7 +199,7 @@ export function ListingFilters({
             </Button>
           )}
           {pending && (
-            <span role="status" className="text-gray-3">
+            <span role="status" className="text-x-ink/70">
               Updating…
             </span>
           )}

@@ -297,10 +297,10 @@ export function ProfileForm({
           <div>
             <h1 className="font-display text-x-navy text-[40px] leading-[1.1] font-[700] italic md:text-[48px]">
               {mode === "create"
-                ? "Create your profile"
+                ? "Create Your Profile"
                 : editingOther
                   ? `Edit ${initial.displayName || "profile"}`
-                  : "Edit your profile"}
+                  : "Edit Your Profile"}
             </h1>
             <p className="text-x-ink mt-10 max-w-[62ch] text-[14px] leading-[20px]">
               {mode === "create"

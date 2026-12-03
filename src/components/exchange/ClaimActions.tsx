@@ -15,14 +15,14 @@ const LABELS: Record<ClaimAction, string> = {
   approve: "Approve",
   reject: "Reject",
   withdraw: "Withdraw request",
-  abandon: "Release project",
+  abandon: "Give up match",
 };
 
 // Actions that undo something ask for a second click before they run.
 const CONFIRM: Partial<Record<ClaimAction, string>> = {
   reject: "Reject this request?",
   withdraw: "Withdraw your chapter's request?",
-  abandon: "Release this project so other chapters can claim it?",
+  abandon: "Give up this match so other chapters can request the project?",
 };
 
 // Buttons for approve/reject/withdraw/abandon on one claim. The first action
@@ -65,9 +65,10 @@ export function ClaimActions({
     <div className="space-y-8">
       {confirming ? (
         <div className="flex flex-wrap items-center gap-8" role="group">
-          <span className="text-gray-2">{CONFIRM[confirming]}</span>
+          <span className="text-x-ink/80">{CONFIRM[confirming]}</span>
           <Button
-            variant="high-contrast"
+            variant="brand"
+            className="h-28 px-10 text-[13px]"
             onClick={() => act(confirming)}
             disabled={pending}
             autoFocus
@@ -75,7 +76,8 @@ export function ClaimActions({
             {pending ? "Saving…" : `Yes, ${LABELS[confirming].toLowerCase()}`}
           </Button>
           <Button
-            variant="ghost"
+            variant="x-outline"
+            className="h-28 px-10 text-[13px]"
             onClick={() => setConfirming(null)}
             disabled={pending}
           >
@@ -87,7 +89,10 @@ export function ClaimActions({
           {actions.map((action, index) => (
             <Button
               key={action}
-              variant={index === 0 ? "brand" : "x-outline"}
+              // Giving up a match undoes work, so it's never the main button.
+              variant={
+                index === 0 && action !== "abandon" ? "brand" : "x-outline"
+              }
               className="h-28 px-10 text-[13px]"
               onClick={() => act(action)}
               disabled={pending}

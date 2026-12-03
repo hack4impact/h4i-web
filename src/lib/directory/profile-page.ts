@@ -24,5 +24,12 @@ export async function loadProfilePage(kind: ProfileRouteKind, id: string) {
   if (!viewer || !profile) return null;
   const isOwner = mine?.id === profile.id;
   const isAdmin = isDirectoryAdmin(viewer.role);
-  return { profile, isOwner, isAdmin, canEdit: isOwner || isAdmin };
+  // The owner's own read carries the moderation fields (status, opt-in), so
+  // they can see that it's pending and choose to be listed.
+  return {
+    profile: isOwner && mine ? mine : profile,
+    isOwner,
+    isAdmin,
+    canEdit: isOwner || isAdmin,
+  };
 }

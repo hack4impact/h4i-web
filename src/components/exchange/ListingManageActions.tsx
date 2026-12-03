@@ -60,7 +60,7 @@ export function ListingManageActions({ listingId }: { listingId: string }) {
           aria-label="Confirm withdrawal"
           className="flex flex-wrap items-center justify-end gap-8"
         >
-          <span className="text-gray-2">
+          <span className="text-x-ink/80">
             Withdraw this listing? It will be hidden from every chapter.
           </span>
           <Button

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -170,5 +171,40 @@ export function XCard({
     >
       {children}
     </Tag>
+  );
+}
+
+// "Section › Page" trail at the top of a detail or form page. The last item is
+// the current page.
+export function Breadcrumbs({
+  items,
+}: {
+  items: { label: string; href?: string }[];
+}) {
+  return (
+    <nav aria-label="Breadcrumb" className="min-w-0">
+      <ol className="text-x-ink flex flex-wrap items-center gap-6 text-[13px]">
+        {items.map((item, index) => {
+          const last = index === items.length - 1;
+          return (
+            <li key={item.label} className="flex min-w-0 items-center gap-6">
+              {index > 0 && <ChevronRight size={14} aria-hidden="true" />}
+              {item.href && !last ? (
+                <Link href={item.href} className="hover:text-x-navy">
+                  {item.label}
+                </Link>
+              ) : (
+                <span
+                  aria-current={last ? "page" : undefined}
+                  className="text-x-navy max-w-[40ch] truncate font-semibold"
+                >
+                  {item.label}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }

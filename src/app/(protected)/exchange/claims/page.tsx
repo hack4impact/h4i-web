@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ClaimActions } from "@/components/exchange/ClaimActions";
-import { ClaimStatusBadge } from "@/components/exchange/StatusBadge";
+import {
+  ClaimStatusBadge,
+  StatusBadge,
+} from "@/components/exchange/StatusBadge";
 import {
   ExchangeHeader,
   ExchangePage,
@@ -11,17 +14,48 @@ import {
 import { CHAPTER_LEADERSHIP_ROLES, hasRole } from "@/lib/auth/roles";
 import { getViewer } from "@/lib/graphql/handler";
 import { formatDate } from "@/lib/sourced-projects/labels";
+import type { SourcedProjectStatus } from "@prisma/client";
 import type {
   ClaimAction,
   ClaimDirection,
   ClaimWithListing,
+  ListingSummary,
 } from "@/lib/sourced-projects/listings-api";
 import { listingsApi } from "@/lib/sourced-projects/listings-server";
 import { cn } from "@/lib/utils";
 
-const TABS: { direction: ClaimDirection; param: string; label: string }[] = [
-  { direction: "INCOMING", param: "incoming", label: "Incoming requests" },
-  { direction: "OUTGOING", param: "outgoing", label: "Outgoing requests" },
+type Tab =
+  | {
+      kind: "requests";
+      direction: ClaimDirection;
+      param: string;
+      label: string;
+    }
+  | { kind: "projects"; param: string; label: string };
+
+const TABS: Tab[] = [
+  {
+    kind: "requests",
+    direction: "INCOMING",
+    param: "incoming",
+    label: "Incoming requests",
+  },
+  {
+    kind: "requests",
+    direction: "OUTGOING",
+    param: "outgoing",
+    label: "Outgoing requests",
+  },
+  { kind: "projects", param: "projects", label: "Our projects" },
+];
+
+const ALL_STATUSES: SourcedProjectStatus[] = [
+  "AVAILABLE",
+  "CLAIM_PENDING",
+  "CLAIMED",
+  "IN_PROGRESS",
+  "COMPLETED",
+  "ARCHIVED",
 ];
 
 // Pending first (they need an answer), then matched, then the rest; newest
@@ -123,16 +157,25 @@ export default async function ClaimsPage({
   const tabs = viewer.chapterId ? TABS : TABS.slice(0, 1);
   const { tab: tabParam } = await searchParams;
   const tab = tabs.find((t) => t.param === tabParam) ?? tabs[0];
-  const [incoming, outgoing, chapters] = await Promise.all([
+  const [incoming, outgoing, chapters, ours] = await Promise.all([
     listingsApi.claims("INCOMING"),
     viewer.chapterId ? listingsApi.claims("OUTGOING") : Promise.resolve([]),
     listingsApi.chapters(),
+    viewer.chapterId
+      ? listingsApi.listings({
+          first: 50,
+          filter: {
+            sourcingChapterId: viewer.chapterId,
+            statusIn: ALL_STATUSES,
+          },
+        })
+      : Promise.resolve(null),
   ]);
   const pendingCounts: Record<ClaimDirection, number> = {
     INCOMING: incoming.filter((c) => c.status === "PENDING").length,
     OUTGOING: outgoing.filter((c) => c.status === "PENDING").length,
   };
-  const incomingTab = tab.direction === "INCOMING";
+  const incomingTab = tab.kind === "requests" && tab.direction === "INCOMING";
   const claims = [...(incomingTab ? incoming : outgoing)].sort(byPriority);
   const showSourcingChapter = viewer.chapterId === null;
   const chapterName =
@@ -166,55 +209,140 @@ export default async function ClaimsPage({
             )}
           >
             {t.label}
-            {pendingCounts[t.direction] > 0 && (
+            {t.kind === "requests" && pendingCounts[t.direction] > 0 && (
               <span className="tabular-nums">
                 {" "}
                 ({pendingCounts[t.direction]})
+              </span>
+            )}
+            {t.kind === "projects" && ours && (
+              <span className="text-x-ink/60 tabular-nums">
+                {" "}
+                ({ours.totalCount})
               </span>
             )}
           </Link>
         ))}
       </nav>
 
-      <section className="border-x-line bg-x-card mt-24 overflow-x-auto rounded-[7px] border">
-        <XHeading className="px-16 pt-18">{tab.label}</XHeading>
-        <p className="text-x-ink px-16 pt-4 pb-14 text-[13px]">
-          {incomingTab
-            ? "Chapters interested in your published projects. Approve or reject each request."
-            : "Projects your chapter asked to take on."}
-        </p>
-        {claims.length === 0 ? (
-          <p className="text-x-ink border-x-line border-t px-16 py-24 text-[13px]">
+      {tab.kind === "projects" ? (
+        <OurProjects listings={ours?.nodes ?? []} />
+      ) : (
+        <section className="border-x-line bg-x-card mt-24 overflow-x-auto rounded-[7px] border">
+          <XHeading className="px-16 pt-18">{tab.label}</XHeading>
+          <p className="text-x-ink px-16 pt-4 pb-14 text-[13px]">
             {incomingTab
-              ? "No requests yet. You'll get an email when a chapter asks for one of your projects."
-              : "Your chapter hasn't requested any projects yet."}
+              ? viewer.chapterId
+                ? "Chapters interested in your published projects. Approve or reject each request."
+                : "Chapters interested in published projects. Approve or reject each request."
+              : "Projects your chapter asked to take on."}
           </p>
-        ) : (
-          <table className="w-full min-w-[760px] text-left">
-            <thead className="bg-x-panel text-x-ink text-[12px]">
-              <tr>
-                <th className="px-16 py-10 font-semibold">Project</th>
-                <th className="px-16 py-10 font-semibold">
-                  {incomingTab ? "Requested by" : "Posted by"}
-                </th>
-                <th className="px-16 py-10 font-semibold">Date requested</th>
-                <th className="px-16 py-10 font-semibold">Status</th>
-                <th className="px-16 py-10 font-semibold">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {claims.map((claim) => (
-                <ClaimRow
-                  key={claim.id}
-                  claim={claim}
-                  direction={tab.direction}
-                  showSourcingChapter={showSourcingChapter}
-                />
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+          {claims.length === 0 ? (
+            <p className="text-x-ink border-x-line border-t px-16 py-24 text-[13px]">
+              {incomingTab
+                ? "No requests yet. You'll get an email when a chapter asks for one of your projects."
+                : "Your chapter hasn't requested any projects yet."}
+            </p>
+          ) : (
+            <table className="w-full min-w-[760px] text-left">
+              <thead className="bg-x-panel text-x-ink text-[12px]">
+                <tr>
+                  <th className="px-16 py-10 font-semibold">Project</th>
+                  <th className="px-16 py-10 font-semibold">
+                    {incomingTab ? "Requested by" : "Posted by"}
+                  </th>
+                  <th className="px-16 py-10 font-semibold">Date requested</th>
+                  <th className="px-16 py-10 font-semibold">Status</th>
+                  <th className="px-16 py-10 font-semibold">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {claims.map((claim) => (
+                  <ClaimRow
+                    key={claim.id}
+                    claim={claim}
+                    direction={incomingTab ? "INCOMING" : "OUTGOING"}
+                    showSourcingChapter={showSourcingChapter}
+                  />
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )}
     </ExchangePage>
+  );
+}
+
+// The chapter's own Exchange listings, every status, newest first.
+function OurProjects({ listings }: { listings: ListingSummary[] }) {
+  return (
+    <section className="border-x-line bg-x-card mt-24 overflow-x-auto rounded-[7px] border">
+      <div className="flex flex-wrap items-end justify-between gap-12 px-16 pt-18 pb-14">
+        <div>
+          <XHeading>Our projects</XHeading>
+          <p className="text-x-ink pt-4 text-[13px]">
+            Projects your chapter posted to the Exchange, and where each one
+            stands.
+          </p>
+        </div>
+        <Link href="/exchange/new" className="btn btn-brand h-36 px-14">
+          + Post a project
+        </Link>
+      </div>
+      {listings.length === 0 ? (
+        <p className="text-x-ink border-x-line border-t px-16 py-24 text-[13px]">
+          Your chapter hasn&apos;t posted a project yet.
+        </p>
+      ) : (
+        <table className="w-full min-w-[720px] text-left">
+          <thead className="bg-x-panel text-x-ink text-[12px] whitespace-nowrap">
+            <tr>
+              <th className="px-16 py-10 font-semibold">Project</th>
+              <th className="px-16 py-10 font-semibold">Status</th>
+              <th className="px-16 py-10 font-semibold">Posted</th>
+              <th className="px-16 py-10 font-semibold">Last verified</th>
+              <th className="px-16 py-10 font-semibold">Action</th>
+            </tr>
+          </thead>
+          <tbody className="text-x-ink text-[13px]">
+            {listings.map((listing) => (
+              <tr key={listing.id} className="border-x-line border-t">
+                <td className="px-16 py-12">
+                  <Link
+                    href={`/exchange/${listing.id}`}
+                    className="text-x-navy text-[14px] font-semibold hover:underline"
+                  >
+                    {listing.title}
+                  </Link>
+                  {listing.contact && (
+                    <p className="text-x-ink/75 mt-2 text-[12px]">
+                      {listing.contact.clientOrgName}
+                    </p>
+                  )}
+                </td>
+                <td className="px-16 py-12">
+                  <StatusBadge status={listing.status} />
+                </td>
+                <td className="px-16 py-12 whitespace-nowrap tabular-nums">
+                  {formatDate(listing.postedAt)}
+                </td>
+                <td className="px-16 py-12 whitespace-nowrap tabular-nums">
+                  {formatDate(listing.lastVerifiedAt)}
+                </td>
+                <td className="px-16 py-12">
+                  <Link
+                    href={`/exchange/${listing.id}/edit`}
+                    className="btn btn-x btn-x-outline h-28 px-10 text-[13px]"
+                  >
+                    Edit
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
   );
 }

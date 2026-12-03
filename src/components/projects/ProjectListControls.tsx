@@ -157,7 +157,7 @@ export function ProjectListControls({
         </label>
         <details name="project-toolbar" className="group sm:relative">
           <summary className={`${toolbarButton} min-w-104`}>
-            Filter{" "}
+            Filters{" "}
             <ChevronDown
               aria-hidden="true"
               size={16}

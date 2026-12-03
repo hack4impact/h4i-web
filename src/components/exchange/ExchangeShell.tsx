@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
 // Page chrome for the Project Exchange, following the IMA 2026 design: a pale
 // blue-to-white canvas, 68px side margins on a 1280px frame, Baskervville
 // titles, and Discover / My Chapter tabs. The app's shared sidebar stays.
+// The project archive (/projects) reuses the page, header, heading, chip and
+// card pieces so the two features look like one product.
 
 export function ExchangePage({
   children,
@@ -138,7 +140,7 @@ export function Chip({
   return (
     <span
       className={cn(
-        "inline-flex h-23 items-center rounded-[7px] px-8 text-[12px] leading-none font-semibold whitespace-nowrap",
+        "inline-flex h-23 max-w-full items-center overflow-hidden rounded-[7px] px-8 text-[12px] leading-none font-semibold whitespace-nowrap",
         tone === "skill"
           ? "bg-x-sky text-x-skill-fg"
           : "bg-x-cat-bg text-x-cat-fg"

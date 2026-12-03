@@ -1,4 +1,11 @@
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import {
+  ExchangeHeader,
+  ExchangePage,
+  XCard,
+} from "@/components/exchange/ExchangeShell";
+import { StagePill } from "@/components/projects/ArchiveProjectCard";
 import { requireRole } from "@/lib/auth/guards";
 import { EDITOR_ROLES } from "@/lib/auth/roles";
 import { listDraftProjects } from "@/lib/projects/service";
@@ -11,46 +18,54 @@ export default async function DraftsPage() {
     db.chapter.findMany({ select: { id: true, name: true } }),
   ]);
   return (
-    <div className="h-full space-y-20 overflow-y-auto p-32">
-      <Link href="/projects" className="underline">
-        ← Back to published projects
+    <ExchangePage className="max-w-[1100px]">
+      <Link
+        href="/projects"
+        className="text-x-ink hover:text-x-navy inline-flex items-center gap-6 text-[13px]"
+      >
+        <ArrowLeft size={14} aria-hidden="true" />
+        Back to published projects
       </Link>
-      <h1>Project drafts</h1>
-      <p className="text-gray-3">
-        Unpublished work available to you. Drafts are never shown on the project
-        dashboard.
-      </p>
+      <ExchangeHeader
+        title="Project drafts"
+        subtitle="Unpublished work available to you. Drafts are never shown on the project dashboard."
+      />
       {drafts.length ? (
-        <ul className="border-separator divide-separator rounded-6 divide-y border">
-          {drafts.map((project) => (
-            <li
-              key={project.id}
-              className="flex flex-wrap items-center justify-between gap-12 p-16"
-            >
-              <div>
-                <h2 className="text-lg">
-                  {project.name || "Untitled project"}
-                </h2>
-                <p className="text-gray-3 mt-4">
-                  {
-                    chapters.find((chapter) => chapter.id === project.chapterId)
-                      ?.name
-                  }{" "}
-                  · {project.stage}
-                </p>
-              </div>
-              <Link
-                className="btn"
-                href={`/projects/${encodeURIComponent(project.id)}/edit`}
+        <XCard className="mt-28 p-0">
+          <ul className="divide-x-line divide-y">
+            {drafts.map((project) => (
+              <li
+                key={project.id}
+                className="flex flex-wrap items-center justify-between gap-12 px-20 py-16"
               >
-                Resume draft
-              </Link>
-            </li>
-          ))}
-        </ul>
+                <div className="min-w-0">
+                  <h2 className="text-x-navy text-[16px] font-[700] break-words">
+                    {project.name || "Untitled project"}
+                  </h2>
+                  <div className="text-x-ink mt-6 flex flex-wrap items-center gap-8 text-[12px]">
+                    <StagePill stage={project.stage} />
+                    {
+                      chapters.find(
+                        (chapter) => chapter.id === project.chapterId
+                      )?.name
+                    }
+                  </div>
+                </div>
+                <Link
+                  className="btn btn-x btn-x-outline min-h-36 px-14"
+                  href={`/projects/${encodeURIComponent(project.id)}/edit`}
+                >
+                  Resume draft
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </XCard>
       ) : (
-        <p>No drafts are available.</p>
+        <XCard className="mt-28 p-24">
+          <p className="text-x-ink">No drafts are available.</p>
+        </XCard>
       )}
-    </div>
+    </ExchangePage>
   );
 }

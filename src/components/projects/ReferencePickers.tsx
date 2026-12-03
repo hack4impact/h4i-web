@@ -19,7 +19,7 @@ export function MemberAvatar({ name }: { name: string }) {
   return (
     <span
       aria-hidden="true"
-      className="bg-panel text-gray-2 flex h-32 w-32 shrink-0 items-center justify-center rounded-full"
+      className="bg-x-sky text-x-navy flex h-32 w-32 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold"
     >
       {initials || "?"}
     </span>

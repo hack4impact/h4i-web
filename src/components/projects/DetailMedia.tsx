@@ -29,7 +29,7 @@ export function DetailImage({
 export function DetailMedia({ src, index }: { src: string; index: number }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   return (
-    <figure className="border-separator rounded-6 overflow-hidden border">
+    <figure className="border-x-line bg-x-card overflow-hidden rounded-[7px] border">
       {/\.(mp4|webm)(?:[?#]|$)/i.test(src) ? (
         failedSrc === src ? (
           <p className="text-gray-3 p-20">
@@ -41,7 +41,7 @@ export function DetailMedia({ src, index }: { src: string; index: number }) {
             onError={() => setFailedSrc(src)}
             controls
             preload="metadata"
-            className="bg-panel aspect-video w-full"
+            className="bg-x-sky aspect-video w-full"
             aria-label={`Demo video ${index + 1}`}
           />
         )
@@ -49,15 +49,15 @@ export function DetailMedia({ src, index }: { src: string; index: number }) {
         <DetailImage
           src={src}
           alt={`Demo photo ${index + 1}`}
-          className="bg-panel aspect-video w-full object-contain"
+          className="bg-x-sky aspect-video w-full object-contain"
         />
       )}
-      <figcaption className="p-12">
+      <figcaption className="px-12 py-10 text-[13px]">
         <a
           href={src}
           target="_blank"
           rel="noopener noreferrer"
-          className="underline"
+          className="text-x-navy underline-offset-2 hover:underline"
         >
           Open media {index + 1}
         </a>

@@ -6,7 +6,7 @@ import {
 import { cn } from "@/lib/utils";
 
 // Status pills from the IMA 2026 design: 21px tall, 7px radius, 12px semibold.
-type PillTone = "green" | "orange" | "blue" | "grey";
+export type PillTone = "green" | "orange" | "blue" | "grey";
 
 const toneClasses: Record<PillTone, string> = {
   green: "bg-x-green-bg text-x-green-fg",
@@ -33,7 +33,7 @@ const claimStatusTones: Record<ClaimStatus, PillTone> = {
   ABANDONED: "grey",
 };
 
-function Pill({ label, tone }: { label: string; tone: PillTone }) {
+export function Pill({ label, tone }: { label: string; tone: PillTone }) {
   return (
     <span
       className={cn(

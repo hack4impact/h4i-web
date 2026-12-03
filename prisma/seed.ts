@@ -16,7 +16,7 @@ async function main() {
 
   console.log(`Seeded ${chapters} chapters and ${users} users.`);
   console.log(
-    `Project archive: ${projects} fixtures (12 published, 3 drafts on a fresh database).`
+    `Project archive: ${projects} projects (12 published, 3 drafts) and their teams.`
   );
   console.log(
     `Sourced Project Exchange: ${sourced.listings} listings, ` +

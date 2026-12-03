@@ -5,14 +5,19 @@ import {
   projectsUrl,
 } from "@/lib/projects/sort";
 import { ProjectListControls } from "@/components/projects/ProjectListControls";
-import { DetailImage } from "@/components/projects/DetailMedia";
+import { ArchiveProjectCard } from "@/components/projects/ArchiveProjectCard";
+import {
+  ExchangeHeader,
+  ExchangePage,
+  XCard,
+  XHeading,
+} from "@/components/exchange/ExchangeShell";
 import { projectThumbnail } from "@/lib/projects/urls";
 import Link from "next/link";
 import { requireSession } from "@/lib/auth/guards";
 import { canProjectAction } from "@/lib/projects/permissions";
 import { searchProjects } from "@/lib/projects/service";
 import { db } from "@/lib/db";
-import { Badge } from "@/components/ui/Badge";
 
 export default async function ProjectsPage({
   searchParams,
@@ -48,25 +53,38 @@ export default async function ProjectsPage({
     !chapters.some((chapter) => chapter.id === query.chapter_id)
   )
     notFound();
+  const canCreate = canProjectAction(
+    user,
+    "create",
+    user.chapterId ?? undefined
+  );
+  const chapterName = (id: string) =>
+    chapters.find((chapter) => chapter.id === id)?.name;
   return (
-    <div className="flex h-full flex-col pt-32">
-      <header className="border-separator mx-16 flex flex-wrap items-center justify-between gap-12 border-b py-12 sm:mx-32">
-        <h1>Project Directory</h1>
-        {canProjectAction(user, "create", user.chapterId ?? undefined) && (
-          <Link href="/projects/new" className="btn btn-high-contrast min-h-44">
-            + Add Project
-          </Link>
-        )}
-      </header>
-      <div className="min-h-0 flex-1 overflow-y-auto p-16 sm:p-32">
-        {canProjectAction(user, "create", user.chapterId ?? undefined) && (
-          <Link
-            href="/projects/drafts"
-            className="mb-16 inline-block underline"
-          >
-            Resume a draft
-          </Link>
-        )}
+    <ExchangePage>
+      <ExchangeHeader
+        title="Project Directory"
+        subtitle="Every chapter's past and current projects, and the nonprofits they built them with."
+        actions={
+          canCreate && (
+            <>
+              <Link
+                href="/projects/drafts"
+                className="btn btn-x btn-x-outline min-h-44 px-14"
+              >
+                Resume a draft
+              </Link>
+              <Link
+                href="/projects/new"
+                className="btn btn-brand min-h-44 px-14"
+              >
+                + Add Project
+              </Link>
+            </>
+          )
+        }
+      />
+      <div className="mt-28">
         <ProjectListControls
           query={query}
           chapters={chapters}
@@ -79,107 +97,49 @@ export default async function ProjectsPage({
             Those filters are not valid. Showing all published projects.
           </p>
         )}
-        <section className="mb-24 space-y-12" aria-label="Project records">
-          <h2 className="text-xl">Project records</h2>
-          <p className="text-gray-3" role="status">
-            Results: {results.total}
-          </p>
+        <section className="mb-32" aria-label="Project records">
+          <div className="mb-16 flex items-baseline justify-between gap-12">
+            <XHeading className="font-semibold">Project records</XHeading>
+            <p className="text-x-ink text-[13px]" role="status">
+              Results: {results.total}
+            </p>
+          </div>
           {records.length ? (
-            <ul className="grid grid-cols-1 gap-16 md:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-25 md:grid-cols-2 xl:grid-cols-3">
               {records.map((project) => (
-                <li
+                <ArchiveProjectCard
                   key={project.id}
-                  className="border-separator bg-panel rounded-6 flex min-w-0 flex-col items-start gap-12 border p-16"
-                >
-                  <div className="flex w-full min-w-0 flex-col gap-12">
-                    <div className="bg-panel border-separator text-gray-3 rounded-4 flex h-144 w-full shrink-0 items-center justify-center overflow-hidden border p-4 text-center">
-                      {projectThumbnail(
-                        project.demoMedia,
-                        project.nonprofitPartnerPhoto
-                      ) ? (
-                        <DetailImage
-                          src={projectThumbnail(
-                            project.demoMedia,
-                            project.nonprofitPartnerPhoto
-                          )!}
-                          alt=""
-                          className="h-full w-full object-cover"
-                          fallback="No preview available"
-                        />
-                      ) : (
-                        <span>No preview available</span>
-                      )}
-                    </div>
-                    <div className="w-full min-w-0">
-                      <Link
-                        href={`/projects/${encodeURIComponent(project.id)}`}
-                        className="text-lg break-words underline"
-                      >
-                        {project.name || "Untitled project"}
-                      </Link>
-                      <p className="text-gray-3 mt-4">
-                        {
-                          chapters.find(
-                            (chapter) => chapter.id === project.chapterId
-                          )?.name
-                        }{" "}
-                        ·{" "}
-                        {project.startDate
-                          ? new Date(project.startDate).getUTCFullYear()
-                          : "Year not set"}
-                      </p>
-                      <p className="text-gray-3 mt-4">
-                        {project.nonprofitPartnerName || "Partner not listed"}
-                      </p>
-                      <div className="mt-8 flex flex-wrap gap-6 [&>span]:h-auto [&>span]:max-w-full [&>span]:break-words">
-                        <Badge
-                          label={
-                            project.stage[0].toUpperCase() +
-                            project.stage.slice(1)
-                          }
-                          color="blue"
-                        />
-                        {[...project.techStack, ...project.causeAreas].map(
-                          (tag, index) => (
-                            <Badge
-                              key={`${tag}-${index}`}
-                              label={tag}
-                              color="grey"
-                            />
-                          )
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  {canProjectAction(user, "edit", project.chapterId) && (
-                    <Link
-                      href={`/projects/${encodeURIComponent(project.id)}/edit`}
-                      className="btn"
-                    >
-                      Edit
-                    </Link>
+                  project={project}
+                  chapterName={chapterName(project.chapterId)}
+                  thumbnail={projectThumbnail(
+                    project.demoMedia,
+                    project.nonprofitPartnerPhoto
                   )}
-                </li>
+                  canEdit={canProjectAction(user, "edit", project.chapterId)}
+                />
               ))}
             </ul>
           ) : (
-            <div className="border-separator rounded-6 border p-24">
-              <h3 className="text-lg">
+            <XCard className="p-24">
+              <h3 className="text-x-navy text-[18px] font-[700]">
                 {active
                   ? "No projects match these filters"
                   : "No published projects yet"}
               </h3>
-              <p className="text-gray-3 mt-8">
+              <p className="text-x-ink mt-8">
                 {active
                   ? "Try another search or remove a filter."
                   : "Projects appear here after they are published."}
               </p>
               {active && (
-                <Link href="/projects" className="mt-12 inline-block underline">
+                <Link
+                  href="/projects"
+                  className="btn btn-x btn-x-outline mt-16 min-h-44 px-14"
+                >
                   Clear filters
                 </Link>
               )}
-            </div>
+            </XCard>
           )}
         </section>
         {results.total > 0 && (
@@ -189,7 +149,7 @@ export default async function ProjectsPage({
           >
             {results.page > 1 ? (
               <Link
-                className="btn min-h-44"
+                className="btn btn-x btn-x-outline min-h-44 px-14"
                 href={projectsUrl({ ...query, page: results.page - 1 })}
               >
                 Previous page
@@ -197,12 +157,12 @@ export default async function ProjectsPage({
             ) : (
               <span />
             )}
-            <p>
+            <p className="text-x-ink text-[13px]">
               Page {results.page} of {results.pages}
             </p>
             {results.page < results.pages ? (
               <Link
-                className="btn min-h-44"
+                className="btn btn-x btn-x-outline min-h-44 px-14"
                 href={projectsUrl({ ...query, page: results.page + 1 })}
               >
                 Next page
@@ -213,6 +173,6 @@ export default async function ProjectsPage({
           </nav>
         )}
       </div>
-    </div>
+    </ExchangePage>
   );
 }

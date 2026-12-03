@@ -12,6 +12,7 @@ import {
   Contact,
   ScrollText,
   ChevronDown,
+  Compass,
 } from "lucide-react";
 import { isDirectoryAdmin } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
@@ -168,6 +169,11 @@ export function Sidebar({ user }: { user: SidebarUser }) {
             href="/volunteers"
             label="Volunteers"
             icon={<Users size={15} strokeWidth={1.5} />}
+          />
+          <NavItem
+            href="/exchange"
+            label="Project Exchange"
+            icon={<Compass size={15} strokeWidth={1.5} />}
           />
         </nav>
       </div>

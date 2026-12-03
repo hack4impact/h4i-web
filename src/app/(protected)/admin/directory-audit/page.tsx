@@ -1,64 +1,102 @@
-import { PageHeader } from "@/components/ui/PageHeader";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import {
+  ExchangeHeader,
+  ExchangePage,
+} from "@/components/exchange/ExchangeShell";
 import { requireRole } from "@/lib/auth/guards";
 import { DIRECTORY_ADMIN_ROLES } from "@/lib/auth/roles";
 import { adminListRecentAuditLogs } from "@/actions/directory-admin";
 
-/**
- * Minimal admin-only audit view for local/manual verification.
- * National admins (DIRECTORY_ADMIN_ROLES). Not a designed product surface.
- */
+// "PROFILE_ADMIN_UPDATED" -> "Profile admin updated"
+const readable = (value: string) => {
+  const words = value.toLowerCase().replace(/_/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+const when = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+/** Recent directory moderation and role changes. National Admins only. */
 export default async function DirectoryAuditPage() {
   await requireRole(DIRECTORY_ADMIN_ROLES);
   const rows = await adminListRecentAuditLogs(50);
 
   return (
-    <div className="flex h-full flex-col pt-32">
-      <PageHeader
-        title="Directory audit"
-        subtitle="Recent Member/Alumni moderation and role-change events."
+    <ExchangePage>
+      <nav aria-label="Breadcrumb">
+        <ol className="text-x-ink flex items-center gap-6 text-[13px]">
+          <li>
+            <Link href="/admin/members" className="hover:text-x-navy">
+              Member Review
+            </Link>
+          </li>
+          <ChevronRight size={14} aria-hidden="true" />
+          <li aria-current="page" className="text-x-navy font-semibold">
+            Audit log
+          </li>
+        </ol>
+      </nav>
+      <ExchangeHeader
+        title="Audit log"
+        subtitle="The last 50 directory approvals, edits and role changes."
+        className="border-x-ink/80 border-b pb-16"
       />
-      <div className="min-h-0 flex-1 overflow-auto p-32 pt-0">
+      <section className="border-x-line bg-x-card mt-24 overflow-x-auto rounded-[7px] border">
         {rows.length === 0 ? (
-          <p className="text-gray-3 text-lg">No audit entries yet.</p>
+          <p className="text-x-ink px-16 py-24 text-[14px]">
+            Nothing yet. Approvals, rejections and profile edits show up here.
+          </p>
         ) : (
-          <table className="w-full border-collapse text-left text-lg">
-            <thead className="text-gray-3">
+          <table className="w-full min-w-[720px] text-left">
+            <thead className="bg-x-panel text-x-ink text-[12px] whitespace-nowrap">
               <tr>
-                <th className="border-separator border-b px-8 py-6 font-medium">
-                  When
-                </th>
-                <th className="border-separator border-b px-8 py-6 font-medium">
-                  Actor
-                </th>
-                <th className="border-separator border-b px-8 py-6 font-medium">
-                  Action
-                </th>
-                <th className="border-separator border-b px-8 py-6 font-medium">
-                  Target
-                </th>
+                <th className="px-16 py-10 font-semibold">When</th>
+                <th className="px-16 py-10 font-semibold">Who</th>
+                <th className="px-16 py-10 font-semibold">What</th>
+                <th className="px-16 py-10 font-semibold">Profile</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="text-x-ink text-[13px]">
               {rows.map((row) => (
-                <tr key={row.id}>
-                  <td className="border-separator border-b px-8 py-8 tabular-nums">
-                    {row.createdAt.toISOString()}
+                <tr key={row.id} className="border-x-line border-t">
+                  <td className="px-16 py-12 whitespace-nowrap tabular-nums">
+                    {when.format(row.createdAt)}
                   </td>
-                  <td className="border-separator border-b px-8 py-8">
-                    {row.actor.email} ({row.actor.role})
+                  <td className="px-16 py-12">
+                    {row.actor.email}
+                    <span className="text-x-ink/70 block text-[12px]">
+                      {readable(row.actor.role)}
+                    </span>
                   </td>
-                  <td className="border-separator border-b px-8 py-8">
-                    {row.action}
-                  </td>
-                  <td className="border-separator border-b px-8 py-8">
-                    {row.targetKind}:{row.targetId}
+                  <td className="px-16 py-12">{readable(row.action)}</td>
+                  <td className="px-16 py-12">
+                    {row.targetKind === "MEMBER" ||
+                    row.targetKind === "ALUMNI" ? (
+                      <Link
+                        href={`/members/${row.targetKind === "MEMBER" ? "member" : "alumni"}/${encodeURIComponent(row.targetId)}`}
+                        className="text-x-navy hover:underline"
+                      >
+                        Open {row.targetKind === "MEMBER" ? "member" : "alumni"}{" "}
+                        profile
+                      </Link>
+                    ) : (
+                      <span className="text-x-ink/70">
+                        {readable(row.targetKind)}
+                      </span>
+                    )}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
-      </div>
-    </div>
+      </section>
+    </ExchangePage>
   );
 }

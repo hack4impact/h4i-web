@@ -1,16 +1,17 @@
+import { HOME_PATH } from "@/lib/home";
 import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/auth/session";
 import SignInForm from "./SignInForm";
 
 // Relative paths only; "//host" and "/\host" would be open redirects.
 function safeCallbackUrl(value: string | undefined): string {
-  if (!value) return "/dashboard";
+  if (!value) return HOME_PATH;
   if (
     !value.startsWith("/") ||
     value.startsWith("//") ||
     value.startsWith("/\\")
   ) {
-    return "/dashboard";
+    return HOME_PATH;
   }
   return value;
 }
@@ -29,12 +30,12 @@ export default async function SignInPage({
   searchParams: Promise<{ callbackUrl?: string; error?: string }>;
 }) {
   const session = await getCurrentSession();
-  if (session) redirect("/dashboard");
+  if (session) redirect(HOME_PATH);
 
   const { callbackUrl, error } = await searchParams;
 
   return (
-    <main className="flex min-h-screen items-center justify-center">
+    <main className="from-x-canvas to-x-canvas-end flex min-h-screen items-center justify-center bg-linear-to-b px-16 py-40">
       <SignInForm
         callbackUrl={safeCallbackUrl(callbackUrl)}
         initialError={error ? (ERROR_MESSAGES[error] ?? null) : null}

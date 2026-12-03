@@ -30,12 +30,12 @@ Optional: `ALLOW_DIRECTORY_SEED=true pnpm db:seed:directory` adds about 60 membe
 
 ### Environment variables
 
-| Variable         | Needed for                                                                              |
-| ---------------- | --------------------------------------------------------------------------------------- |
-| `DATABASE_URL`   | Everything. The example value matches `docker-compose.yml`.                             |
-| `PUBLIC_URL`     | Links in magic-link emails (`http://localhost:3000` locally)                            |
-| `PLUNK_API_KEY`  | Sending magic-link emails. Leave empty locally: the link is printed in the dev console. |
-| `NOTION_API_KEY` | The Notion-backed pages. Without it they load but show no rows.                         |
+| Variable         | Needed for                                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`   | Everything. The example value matches `docker-compose.yml`.                                    |
+| `PUBLIC_URL`     | Links in magic-link emails (`http://localhost:3000` locally)                                   |
+| `PLUNK_API_KEY`  | Sending magic-link and claim emails. Leave empty locally: they are printed in the dev console. |
+| `NOTION_API_KEY` | The Notion-backed pages. Without it they load but show no rows.                                |
 
 `db:seed` and `db:deploy` refuse to run against a non-local database unless `ALLOW_REMOTE_SEED` / `ALLOW_REMOTE_DEPLOY` is `"true"`.
 
@@ -131,7 +131,7 @@ Every claim status change goes through `src/lib/sourced-projects/claims.ts`, whi
 - A transition that no longer applies (for example, approving a claim that was just rejected) returns `CONFLICT`. When two chapters claim the same listing at once, one gets `CONFLICT`. The one-active-claim index in the migration is a second guard.
 - Pending claims expire after 14 days (`CLAIM_TIMEOUT_DAYS`) and the listing returns to `AVAILABLE`. Schedule `pnpm claims:expire` to run daily. A stale claim is also expired when another chapter requests the same listing.
 - Withdrawing a listing rejects its pending claim. A listing with an approved claim can't be withdrawn until the claim is abandoned.
-- New claims emit `claimRequested` on `claimEvents` (`src/lib/sourced-projects/claim-events.ts`). `claim-notifications.ts` subscribes and emails every lead of the sourcing chapter through Plunk. Without `PLUNK_API_KEY` the email is printed in the dev console, like magic links.
+- New claims emit `claimRequested` on `claimEvents` (`src/lib/sourced-projects/claim-events.ts`). `claim-notifications.ts` subscribes and emails every lead of the sourcing chapter through Plunk, or the National Admins if the chapter has no lead. Without `PLUNK_API_KEY` the email, including its review link, is printed in the dev console.
 
 ## Tests and checks
 

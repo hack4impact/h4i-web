@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import type { ClaimRequestedEvent } from "@/lib/sourced-projects/claim-events";
 import {
   claimRequestedEmail,
+  emailText,
   notifySourcingChapter,
   type Email,
 } from "@/lib/sourced-projects/claim-notifications";
@@ -27,7 +28,10 @@ afterAll(async () => {
   });
 });
 
-async function claimedListing(message: string | null) {
+async function claimedListing(
+  message: string | null,
+  sourcingChapterId = LEAD.chapterId!
+) {
   const listing = await db.sourcedProject.create({
     data: {
       title: "Notification test listing",
@@ -35,8 +39,8 @@ async function claimedListing(message: string | null) {
       scope: "Test",
       causeArea: "OTHER",
       handoffNotes: "Test",
-      sourcingChapterId: LEAD.chapterId!,
-      sourcedById: LEAD.id,
+      sourcingChapterId,
+      sourcedById: sourcingChapterId === LEAD.chapterId ? LEAD.id : null,
       clientOrgName: "Test Org",
       clientContactName: "Test Contact",
       clientContactEmail: "test@example.org",
@@ -48,7 +52,7 @@ async function claimedListing(message: string | null) {
     claimId: claim.id,
     listingId: listing.id,
     listingTitle: listing.title,
-    sourcingChapterId: LEAD.chapterId!,
+    sourcingChapterId,
     claimingChapterId: UIUC_LEAD.chapterId,
     requestedById: UIUC_LEAD.id,
   };
@@ -74,6 +78,30 @@ describe("notifySourcingChapter", () => {
     expect(sent[0].subject).toContain("Notification test listing");
     expect(sent[0].body).toContain("We&#39;d love to take this on.");
     expect(sent[0].body).toContain("/exchange/claims");
+  });
+
+  it("falls back to National Admins when the chapter has no lead", async () => {
+    // Cal Poly is seeded without a chapter lead.
+    const noLead = "chapter-calpoly";
+    expect(
+      await db.user.count({
+        where: { chapterId: noLead, role: "CHAPTER_LEAD" },
+      })
+    ).toBe(0);
+    const event = await claimedListing(null, noLead);
+    const sent: Email[] = [];
+    await notifySourcingChapter(event, async (email) => {
+      sent.push(email);
+    });
+
+    const admins = await db.user.findMany({
+      where: { role: "NATIONAL_ADMIN" },
+      select: { email: true },
+    });
+    expect(admins.length).toBeGreaterThan(0);
+    expect(sent.map((email) => email.to).sort()).toEqual(
+      admins.map((admin) => admin.email).sort()
+    );
   });
 
   it("keeps going when a send fails", async () => {
@@ -106,5 +134,15 @@ describe("claimRequestedEmail", () => {
     expect(email.body).toContain("&lt;script&gt;");
     expect(email.body).toContain("A &amp; B");
     expect(email.body).toContain('href="https://ima.example/exchange/claims"');
+  });
+});
+
+describe("emailText", () => {
+  it("keeps link targets and decodes entities for the dev console", () => {
+    expect(
+      emailText(
+        '<p>A &amp; B said &#39;hi&#39;.</p> <a href="https://x.org/exchange/claims">Review</a>'
+      )
+    ).toBe("A & B said 'hi'. Review (https://x.org/exchange/claims)");
   });
 });

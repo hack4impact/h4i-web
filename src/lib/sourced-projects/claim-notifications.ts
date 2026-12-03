@@ -1,4 +1,5 @@
 import Plunk from "@plunk/node";
+import { ADMIN_ROLES } from "@/lib/auth/roles";
 import { db } from "@/lib/db";
 import {
   claimEvents,
@@ -16,12 +17,28 @@ export const sendEmail: SendEmail = async (email) => {
     if (process.env.NODE_ENV === "production") {
       console.error("PLUNK_API_KEY is not set; claim email not sent");
     } else {
-      console.log(`[dev] Email to ${email.to}: ${email.subject}`);
+      console.log(
+        `[dev] Email to ${email.to}: ${email.subject}\n${emailText(email.body)}`
+      );
     }
     return;
   }
   await new Plunk(process.env.PLUNK_API_KEY).emails.send(email);
 };
+
+// Plain-text version of an email body for the dev console, keeping link
+// targets so the flow can be followed locally.
+export const emailText = (html: string) =>
+  html
+    .replace(/<a\s+href="([^"]*)"[^>]*>(.*?)<\/a>/gs, "$2 ($1)")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
 
 const escapeHtml = (text: string) =>
   text.replace(
@@ -57,7 +74,7 @@ export async function notifySourcingChapter(
   event: ClaimRequestedEvent,
   send: SendEmail = sendEmail
 ) {
-  const [leads, claim] = await Promise.all([
+  const [chapterLeads, claim] = await Promise.all([
     db.user.findMany({
       where: { chapterId: event.sourcingChapterId, role: "CHAPTER_LEAD" },
       select: { email: true },
@@ -67,6 +84,20 @@ export async function notifySourcingChapter(
       select: { message: true, claimingChapter: { select: { name: true } } },
     }),
   ]);
+  // A chapter with no lead on record would otherwise never hear about the
+  // request, and it would sit until it expires. Nationals can act for any
+  // chapter, so they get it instead.
+  let leads = chapterLeads;
+  if (leads.length === 0) {
+    console.warn(
+      `Sourcing chapter ${event.sourcingChapterId} has no chapter lead; ` +
+        "sending the claim notification to National Admins"
+    );
+    leads = await db.user.findMany({
+      where: { role: { in: [...ADMIN_ROLES] } },
+      select: { email: true },
+    });
+  }
   const email = claimRequestedEmail(
     event,
     claim.claimingChapter.name,

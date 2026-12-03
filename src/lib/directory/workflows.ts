@@ -83,7 +83,7 @@ async function loadProfile(
  * Spelled out rather than spread, for the same reason select.ts is an
  * allow-list: a column added to Member / Alumni later must be opted into here
  * deliberately. Every value may be undefined, which Prisma reads as "leave
- * unchanged" — correct for a partial edit, so callers that need a concrete
+ * unchanged" — correct for a partial edit — or null, which clears it, so callers that need a concrete
  * default (create) must supply it themselves.
  */
 function ownerProfileFieldsToData(fields: OwnerEditableProfileFields) {
@@ -100,7 +100,7 @@ function ownerProfileFieldsToData(fields: OwnerEditableProfileFields) {
     skills: fields.skills,
     interests: fields.interests,
     bio: fields.bio,
-    position: fields.position as DirectoryPosition | undefined,
+    position: fields.position as DirectoryPosition | null | undefined,
   };
 }
 

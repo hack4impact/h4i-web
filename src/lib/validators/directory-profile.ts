@@ -130,8 +130,34 @@ export type DirectoryProfileFields = z.infer<
  * approvalStatus or adminHidden is a privilege-escalation attempt, and it
  * should fail loudly at the boundary instead of being quietly discarded.
  */
+/**
+ * Optional profile fields an owner can remove again. `null` clears the value,
+ * and so does an empty or blank string (what a cleared form input sends).
+ * displayName is left out: a profile always needs a name.
+ */
+const clearable = <T extends z.ZodType>(schema: T) =>
+  z
+    .preprocess(
+      (value) =>
+        typeof value === "string" && value.trim() === "" ? null : value,
+      schema.nullable()
+    )
+    .optional();
+
 export const ownerEditableProfileFieldsSchema = directoryProfileFieldsSchema
   .omit({ directoryOptIn: true, chapterId: true })
+  .extend({
+    contactEmail: clearable(contactEmailSchema),
+    linkedInUrl: clearable(safeHttpUrlSchema),
+    githubUrl: clearable(safeHttpUrlSchema),
+    websiteUrl: clearable(safeHttpUrlSchema),
+    instagramUrl: clearable(safeHttpUrlSchema),
+    graduationYear: clearable(graduationYearSchema),
+    major: clearable(majorSchema),
+    location: clearable(locationSchema),
+    bio: clearable(bioSchema),
+    position: clearable(directoryPositionSchema),
+  })
   .strict();
 
 export type OwnerEditableProfileFields = z.infer<

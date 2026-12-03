@@ -127,6 +127,38 @@ describe("owner-editable profile fields", () => {
     ).toThrow();
   });
 
+  it("lets an owner clear optional fields with null or an empty string", () => {
+    expect(
+      ownerEditableProfileFieldsSchema.parse({
+        linkedInUrl: null,
+        contactEmail: "",
+        location: "   ",
+        graduationYear: null,
+        position: null,
+        skills: [],
+      })
+    ).toEqual({
+      linkedInUrl: null,
+      contactEmail: null,
+      location: null,
+      graduationYear: null,
+      position: null,
+      skills: [],
+    });
+  });
+
+  it("still requires a display name, and still validates non-empty values", () => {
+    expect(() =>
+      ownerEditableProfileFieldsSchema.parse({ displayName: null })
+    ).toThrow();
+    expect(() =>
+      ownerEditableProfileFieldsSchema.parse({ linkedInUrl: "ftp://x.org" })
+    ).toThrow();
+    expect(() =>
+      ownerEditableProfileFieldsSchema.parse({ contactEmail: "not-an-email" })
+    ).toThrow();
+  });
+
   it("tracks the admin schema, minus exactly the two removed keys", () => {
     // Guards the derivation: a field added to directoryProfileFieldsSchema
     // should reach owners too unless someone removes it on purpose.

@@ -14,6 +14,7 @@ export const LISTINGS_PAGE_SIZE = 12;
 const SUMMARY_FIELDS = /* GraphQL */ `
   id
   title
+  description
   causeArea
   status
   postedAt
@@ -129,6 +130,7 @@ export type Chapter = { id: string; name: string };
 export type ListingSummary = {
   id: string;
   title: string;
+  description: string;
   causeArea: CauseArea;
   status: SourcedProjectStatus;
   postedAt: string;

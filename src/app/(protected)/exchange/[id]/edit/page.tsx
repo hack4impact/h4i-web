@@ -1,6 +1,10 @@
 import { notFound } from "next/navigation";
 import { ListingForm } from "@/components/exchange/ListingForm";
-import { PageHeader } from "@/components/ui/PageHeader";
+import {
+  ExchangeHeader,
+  ExchangePage,
+  ExchangeTabs,
+} from "@/components/exchange/ExchangeShell";
 import { getViewer } from "@/lib/graphql/handler";
 import { listingsApi } from "@/lib/sourced-projects/listings-server";
 import { canManageListing } from "@/lib/sourced-projects/permissions";
@@ -25,14 +29,15 @@ export default async function EditListingPage({
   }
 
   return (
-    <div className="h-full overflow-y-auto pt-32">
-      <PageHeader
-        title="Edit project"
+    <ExchangePage className="max-w-[860px]">
+      <ExchangeTabs active={null} showMyChapter />
+      <ExchangeHeader
+        title="Edit Project"
         subtitle="Saving also marks the listing as verified today."
       />
-      <div className="px-32 pt-24 pb-48">
+      <div className="pt-20">
         <ListingForm listing={listing} />
       </div>
-    </div>
+    </ExchangePage>
   );
 }

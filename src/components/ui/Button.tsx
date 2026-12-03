@@ -8,7 +8,10 @@ type ButtonVariant =
   | "ghost"
   | "high-contrast"
   | "secondary"
-  | "dark";
+  | "dark"
+  | "brand"
+  | "x"
+  | "x-outline";
 type ButtonSize = "xs" | "default" | "lg" | "xl";
 
 const variantClass: Record<ButtonVariant, string> = {
@@ -17,6 +20,9 @@ const variantClass: Record<ButtonVariant, string> = {
   "high-contrast": "btn-high-contrast",
   secondary: "btn-secondary",
   dark: "btn-dark",
+  brand: "btn-brand",
+  x: "btn-x",
+  "x-outline": "btn-x btn-x-outline",
 };
 
 const sizeClass: Record<ButtonSize, string> = {

@@ -127,7 +127,9 @@ function Section({
   return (
     <section className="space-y-16">
       <div className="space-y-4">
-        <h2 className="text-gray-1 text-xl">{title}</h2>
+        <h2 className="text-x-navy text-[21px] leading-[25px] font-[700] tracking-[-0.41px]">
+          {title}
+        </h2>
         {description && <p className="text-gray-3">{description}</p>}
       </div>
       {children}
@@ -285,7 +287,7 @@ export function ListingForm({
       onSubmit={handleSubmit}
       errors={errors}
       noValidate
-      className="max-w-[720px] gap-32"
+      className="border-x-line bg-x-card text-x-ink max-w-[760px] gap-32 rounded-[7px] border p-24 text-[14px]"
     >
       <Section title="Project">
         {chapters && (
@@ -455,7 +457,7 @@ export function ListingForm({
         })}
       </Section>
 
-      <div className="border-separator flex flex-col gap-12 border-t pt-24">
+      <div className="border-x-line flex flex-col gap-12 border-t pt-24">
         {formError && (
           <p role="alert" className="text-red">
             {formError}
@@ -464,13 +466,13 @@ export function ListingForm({
         <div className="flex items-center gap-8">
           <Button
             type="submit"
-            variant="high-contrast"
-            size="lg"
+            variant="brand"
+            className="h-41 px-16"
             disabled={pending}
           >
             {pending ? "Saving…" : listing ? "Save changes" : "Post project"}
           </Button>
-          <Link href={cancelHref} className="btn btn-ghost btn-lg">
+          <Link href={cancelHref} className="btn btn-x h-41 px-16">
             Cancel
           </Link>
         </div>

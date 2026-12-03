@@ -149,7 +149,7 @@ test("the sourcing chapter approves it from claim requests", async ({
   await page.getByRole("link", { name: "Claim requests" }).click();
   await expect(page).toHaveURL("/exchange/claims");
 
-  const row = page.getByRole("listitem").filter({ hasText: title });
+  const row = page.getByRole("row").filter({ hasText: title });
   await expect(row).toContainText("Requested by UIUC");
   await expect(row).toContainText("Four of us can start in January.");
   await row.getByRole("button", { name: "Approve" }).click();

@@ -1,6 +1,10 @@
 import { notFound } from "next/navigation";
 import { ListingForm } from "@/components/exchange/ListingForm";
-import { PageHeader } from "@/components/ui/PageHeader";
+import {
+  ExchangeHeader,
+  ExchangePage,
+  ExchangeTabs,
+} from "@/components/exchange/ExchangeShell";
 import { ADMIN_ROLES, hasRole } from "@/lib/auth/roles";
 import { getViewer } from "@/lib/graphql/handler";
 import { listingsApi } from "@/lib/sourced-projects/listings-server";
@@ -16,14 +20,15 @@ export default async function NewListingPage() {
     : undefined;
 
   return (
-    <div className="h-full overflow-y-auto pt-32">
-      <PageHeader
-        title="Post a project"
+    <ExchangePage className="max-w-[860px]">
+      <ExchangeTabs active={null} showMyChapter />
+      <ExchangeHeader
+        title="Upload New Project"
         subtitle="Share a project your chapter sourced so another chapter can take it on."
       />
-      <div className="px-32 pt-24 pb-48">
+      <div className="pt-20">
         <ListingForm chapters={chapters} />
       </div>
-    </div>
+    </ExchangePage>
   );
 }

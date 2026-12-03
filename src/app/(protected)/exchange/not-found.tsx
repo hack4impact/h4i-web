@@ -4,7 +4,7 @@ import { EmptyState } from "@/components/exchange/EmptyState";
 
 export default function ExchangeNotFound() {
   return (
-    <div className="h-full overflow-y-auto px-32 pt-48">
+    <div className="bg-x-canvas h-full overflow-y-auto px-32 pt-48">
       <EmptyState
         icon={SearchX}
         title="Page not available"

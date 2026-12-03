@@ -103,9 +103,16 @@ Listings are served over GraphQL at `/api/graphql` (GraphiQL is enabled outside 
 
 - `listings(first, after, filter, search)` returns paginated, non-withdrawn listings from every chapter, newest first. `filter` narrows by `status`, `causeArea`, and `sourcingChapterId`; `search` does a case-insensitive match on title, description, and scope.
 - `listing(id)` returns one listing.
+- `chapters` returns every chapter by name, for the filter panel and the admin chapter picker.
 - `createListing(input)`, `updateListing(id, input)`, and `withdrawListing(id)` are limited to leads of the sourcing chapter and admins (`FORBIDDEN` otherwise). Input is validated with zod (`src/lib/sourced-projects/listing-input.ts`); failures return `BAD_USER_INPUT` with per-field `issues`. Withdrawing sets `withdrawnAt`, and listings are never hard-deleted.
 
 Client contact fields and partner notes are exposed under `contact`. For anyone who isn't a `CHAPTER_LEAD` or `NATIONAL_ADMIN`, they are never selected from the database and `contact` is `null` (see `src/lib/sourced-projects/contact-gating.ts`).
+
+### Pages
+
+- `/exchange` lists every chapter's projects. Search and filters (status, cause area, chapter) live in the URL as `q`, `status`, `cause`, and `chapter`, so a filtered view can be shared or reloaded. Unknown values are ignored.
+- `/exchange/[id]` is the detail page. Leads of the sourcing chapter and admins also get Edit and Withdraw.
+- `/exchange/new` and `/exchange/[id]/edit` are the posting and edit form. It validates with the same zod schema as the API and warns, without blocking, when an email or phone number is typed into a field every member can read (`src/lib/sourced-projects/contact-detection.ts`).
 
 ### Claims
 

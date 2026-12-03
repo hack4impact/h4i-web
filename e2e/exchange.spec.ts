@@ -170,7 +170,7 @@ test("the claimed project leaves default browse", async ({ browser }) => {
   await page.goto(`/exchange?q=${token}&status=ALL`);
   const card = page.getByRole("link", { name: new RegExp(title) });
   await expect(card).toBeVisible();
-  await expect(card).toContainText("Claimed");
+  await expect(card).toContainText("Matched");
   await page.context().close();
 });
 

@@ -19,6 +19,7 @@ import {
 } from "@/lib/sourced-projects/listing-search";
 import {
   CAUSE_AREA_LABELS,
+  FILTERABLE_STATUSES,
   STATUS_LABELS,
 } from "@/lib/sourced-projects/labels";
 import type {
@@ -146,8 +147,8 @@ export function ListingFilters({
         {filterSelect(
           "status",
           "Status",
-          "Open (available or pending)",
-          Object.entries(STATUS_LABELS),
+          "Open (available or requested)",
+          FILTERABLE_STATUSES.map((status) => [status, STATUS_LABELS[status]]),
           [[ANY_STATUS, "Any status"]]
         )}
         {filterSelect(

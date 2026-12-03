@@ -688,8 +688,45 @@ const PROJECTS: SeedProject[] = [
   },
 ];
 
+const CHAPTER_PLACES: Partial<
+  Record<ChapterId, { name: string; city: string }>
+> = {
+  "chapter-cornell": { name: "Cornell", city: "Ithaca, NY" },
+  "chapter-uiuc": { name: "UIUC", city: "Champaign, IL" },
+  "chapter-berkeley": { name: "UC Berkeley", city: "Berkeley, CA" },
+};
+
+const INTERESTS = [
+  "Civic tech",
+  "Food access",
+  "Education equity",
+  "Climate",
+  "Public health",
+  "Housing",
+  "Accessibility",
+  "Youth mentorship",
+];
+
+// A short first-person-ish bio that fits the person's role and major.
+function bioFor(person: Person) {
+  const first = person.name.split(" ")[0];
+  const chapter = CHAPTER_PLACES[person.chapterId]?.name ?? "their";
+  switch (person.position) {
+    case "PM":
+      return `${first} runs projects for the ${chapter} chapter, turning what a nonprofit partner needs into a plan the team can ship in a semester. Studies ${person.major}.`;
+    case "TL":
+      return `${first} is a tech lead at ${chapter}, setting up the stack, reviewing code and making sure what ships is something a small nonprofit can keep running. ${person.major} major.`;
+    case "DESIGNER":
+      return `${first} designs for ${chapter} projects, from interviews with nonprofit staff to accessible, tested interfaces. Studies ${person.major}.`;
+    case "BUSINESS":
+      return `${first} works with nonprofit partners for the ${chapter} chapter: scoping calls, check-ins and making sure the handoff sticks. Studies ${person.major}.`;
+    default:
+      return `${first} builds features for ${chapter} projects and likes work where the users are people they can actually meet. ${person.major} major.`;
+  }
+}
+
 async function seedPeople(db: SeedClient) {
-  for (const person of PEOPLE) {
+  for (const [index, person] of PEOPLE.entries()) {
     const id = personId(person.key);
     const email = `${person.key.replace("-", ".")}@example.edu`;
     await db.user.upsert({
@@ -705,6 +742,18 @@ async function seedPeople(db: SeedClient) {
       major: person.major,
       skills: person.skills,
       position: person.position,
+      location: CHAPTER_PLACES[person.chapterId]?.city ?? null,
+      interests: [
+        INTERESTS[index % INTERESTS.length],
+        INTERESTS[(index + 3) % INTERESTS.length],
+      ],
+      bio: bioFor(person),
+      // Suffixed so the sample links can't point at a real person's account.
+      linkedInUrl: `https://www.linkedin.com/in/${person.key}-h4i`,
+      githubUrl:
+        person.position === "DEVELOPER" || person.position === "TL"
+          ? `https://github.com/${person.key}-h4i`
+          : null,
       approvalStatus: "APPROVED" as const,
       directoryOptIn: true,
       adminHidden: false,

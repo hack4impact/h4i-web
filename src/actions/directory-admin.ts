@@ -1,6 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
+import type { DirectoryApprovalStatus } from "@prisma/client";
 import { assertRole, assertSession } from "@/lib/auth/guards";
 import { DIRECTORY_ADMIN_ROLES } from "@/lib/auth/roles";
 import type { AppRole } from "@/types";
@@ -8,8 +9,10 @@ import {
   approveProfile,
   assignUserRole,
   claimProfileWithToken,
+  countProfilesByStatus,
   createClaimToken,
   createManualProfile,
+  listProfilesForReview,
   listRecentAdminAuditLogs,
   rejectProfile,
   setOwnDirectoryOptIn,
@@ -89,4 +92,21 @@ export async function adminAssignUserRole(
 export async function adminListRecentAuditLogs(take = 50) {
   const session = await assertRole(DIRECTORY_ADMIN_ROLES);
   return listRecentAdminAuditLogs(db, actorFromSession(session), take);
+}
+
+/**
+ * Profiles for the admin review table, members and alumni together, newest
+ * first, including pending, rejected, hidden and opted-out ones.
+ */
+export async function adminListProfilesForReview(
+  status: DirectoryApprovalStatus | "ALL" = "PENDING"
+) {
+  const session = await assertRole(DIRECTORY_ADMIN_ROLES);
+  return listProfilesForReview(db, actorFromSession(session), status);
+}
+
+/** Counts per approval status, for the review tabs. */
+export async function adminCountProfilesByStatus() {
+  const session = await assertRole(DIRECTORY_ADMIN_ROLES);
+  return countProfilesByStatus(db, actorFromSession(session));
 }

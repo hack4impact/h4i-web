@@ -17,6 +17,7 @@ const SUMMARY_FIELDS = /* GraphQL */ `
   causeArea
   status
   postedAt
+  lastVerifiedAt
   sourcingChapter { id name }
   contact { clientOrgName }
 `;
@@ -77,7 +78,6 @@ const LISTING_QUERY = /* GraphQL */ `
       scope
       techContext
       handoffNotes
-      lastVerifiedAt
       links { id label url linkType }
       contact {
         clientOrgName
@@ -132,6 +132,7 @@ export type ListingSummary = {
   causeArea: CauseArea;
   status: SourcedProjectStatus;
   postedAt: string;
+  lastVerifiedAt: string;
   sourcingChapter: Chapter;
   // Null unless the viewer is a chapter leader or admin.
   contact: { clientOrgName: string } | null;
@@ -152,7 +153,6 @@ export type ListingDetail = Omit<ListingSummary, "contact"> & {
   scope: string;
   techContext: string | null;
   handoffNotes: string;
-  lastVerifiedAt: string;
   links: (ListingLink & { id: string })[];
   contact: ListingContact | null;
   // The pending or approved claim, if any.
@@ -250,6 +250,15 @@ export function createListingsApi(request: GraphQLRequest) {
       const data = await request<{ updateListing: { id: string } }>(
         UPDATE_LISTING,
         { id, input }
+      );
+      return data.updateListing;
+    },
+
+    // An update with no changes; the API stamps lastVerifiedAt on every update.
+    async verifyListing(id: string) {
+      const data = await request<{ updateListing: { id: string } }>(
+        UPDATE_LISTING,
+        { id, input: {} }
       );
       return data.updateListing;
     },

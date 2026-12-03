@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ProjectInfoCard } from "@/components/exchange/ProjectInfoCard";
 import { Button } from "@/components/ui/Button";
 import { browserRequest } from "@/lib/graphql/request";
-import { hasListingQuery } from "@/lib/sourced-projects/listing-search";
 import {
   createListingsApi,
   type ListingsPage,
@@ -18,9 +17,12 @@ const listingsApi = createListingsApi(browserRequest);
 export function ListingGrid({
   initial,
   query,
+  empty,
 }: {
   initial: ListingsPage;
   query: ListingsQuery;
+  // Shown when the first page has no listings.
+  empty: ReactNode;
 }) {
   const [nodes, setNodes] = useState(initial.nodes);
   const [pageInfo, setPageInfo] = useState(initial.pageInfo);
@@ -44,15 +46,7 @@ export function ListingGrid({
     }
   }
 
-  if (nodes.length === 0) {
-    return (
-      <p className="text-gray-3">
-        {hasListingQuery(query)
-          ? "No projects match your search and filters."
-          : "No projects have been posted yet."}
-      </p>
-    );
-  }
+  if (nodes.length === 0) return empty;
 
   return (
     <>

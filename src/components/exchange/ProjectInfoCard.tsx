@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CauseBanner } from "@/components/exchange/CauseBanner";
 import { StatusBadge } from "@/components/exchange/StatusBadge";
+import { VerifiedDate } from "@/components/exchange/VerifiedDate";
 import { CAUSE_AREA_LABELS, formatDate } from "@/lib/sourced-projects/labels";
 import type { ListingSummary } from "@/lib/sourced-projects/listings-api";
 
@@ -27,6 +28,10 @@ export function ProjectInfoCard({ listing }: { listing: ListingSummary }) {
           {listing.contact && <>{listing.contact.clientOrgName} · </>}
           {listing.sourcingChapter.name}
         </p>
+        <VerifiedDate
+          lastVerifiedAt={listing.lastVerifiedAt}
+          className="text-gray-3 mt-auto pt-6"
+        />
       </div>
     </Link>
   );

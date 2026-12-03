@@ -3,20 +3,36 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Pencil } from "lucide-react";
+import { BadgeCheck, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { browserRequest, GraphQLRequestError } from "@/lib/graphql/request";
 import { createListingsApi } from "@/lib/sourced-projects/listings-api";
 
 const listingsApi = createListingsApi(browserRequest);
 
-// Edit and withdraw controls, shown to the sourcing chapter's leaders and
-// admins. Withdrawing asks for confirmation inline before it runs.
+// Verify, edit, and withdraw controls, shown to the sourcing chapter's leads
+// and admins. Withdrawing asks for confirmation inline before it runs.
 export function ListingManageActions({ listingId }: { listingId: string }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+
+  function verify() {
+    setError(null);
+    startTransition(async () => {
+      try {
+        await listingsApi.verifyListing(listingId);
+        router.refresh();
+      } catch (err) {
+        setError(
+          err instanceof GraphQLRequestError
+            ? err.message
+            : "Couldn't mark the listing as verified. Try again."
+        );
+      }
+    });
+  }
 
   function withdraw() {
     setError(null);
@@ -64,7 +80,15 @@ export function ListingManageActions({ listingId }: { listingId: string }) {
           </Button>
         </div>
       ) : (
-        <div className="flex items-center gap-8">
+        <div className="flex flex-wrap items-center justify-end gap-8">
+          <Button
+            onClick={verify}
+            disabled={pending}
+            title="Confirm the details are still current"
+          >
+            <BadgeCheck size={11} strokeWidth={1.75} />
+            Mark as verified
+          </Button>
           <Link href={`/exchange/${listingId}/edit`} className="btn">
             <Pencil size={11} strokeWidth={1.75} />
             Edit

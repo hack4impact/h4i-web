@@ -1,17 +1,19 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { ArrowLeft, Check, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { CauseBanner } from "@/components/exchange/CauseBanner";
 import { ClaimPanel } from "@/components/exchange/ClaimPanel";
 import { ContactPanel } from "@/components/exchange/ContactPanel";
 import { ListingManageActions } from "@/components/exchange/ListingManageActions";
 import { StatusBadge } from "@/components/exchange/StatusBadge";
+import { VerifiedDate } from "@/components/exchange/VerifiedDate";
 import { Card } from "@/components/ui/Card";
 import { getViewer } from "@/lib/graphql/handler";
 import { CAUSE_AREA_LABELS, formatDate } from "@/lib/sourced-projects/labels";
 import { listingsApi } from "@/lib/sourced-projects/listings-server";
 import { canManageListing } from "@/lib/sourced-projects/permissions";
+import { isStale, STALE_AFTER_DAYS } from "@/lib/sourced-projects/verification";
 import { claimPanelMode } from "@/lib/sourced-projects/claim-view";
 import { MAX_CLAIM_MESSAGE_LENGTH } from "@/lib/sourced-projects/claims";
 
@@ -76,11 +78,15 @@ export default async function ListingPage({
                 <p className="text-gray-2 mt-4 flex flex-wrap items-center gap-x-8 text-lg">
                   <span>Posted by {listing.sourcingChapter.name}</span>
                   <span aria-hidden>•</span>
-                  <span className="inline-flex items-center gap-4">
-                    Verified {formatDate(listing.lastVerifiedAt)}
-                    <Check size={12} strokeWidth={2} />
-                  </span>
+                  <VerifiedDate lastVerifiedAt={listing.lastVerifiedAt} />
                 </p>
+                {isStale(listing.lastVerifiedAt) && (
+                  <p className="mt-8 max-w-[68ch] bg-(--badge-orange-bg) px-8 py-6 text-(--badge-orange-fg)">
+                    {listing.sourcingChapter.name} hasn&apos;t confirmed this
+                    listing in over {STALE_AFTER_DAYS} days, so some details may
+                    be out of date.
+                  </p>
+                )}
               </div>
               <div className="flex shrink-0 flex-col items-end gap-12">
                 <StatusBadge status={listing.status} />

@@ -21,5 +21,9 @@ export default defineConfig({
     url: `http://localhost:${PORT}/sign-in`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // Never send real email from a test run: an empty key makes claim emails
+    // print to the console instead. (A dev server you started yourself and
+    // that Playwright reuses keeps its own environment.)
+    env: { PLUNK_API_KEY: "" },
   },
 });

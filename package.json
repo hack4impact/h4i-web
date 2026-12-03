@@ -24,7 +24,8 @@
     "db:verify:directory-workflows": "tsx prisma/verify-directory-workflows.ts",
     "db:reset": "prisma migrate reset",
     "claims:expire": "tsx scripts/expire-claims.ts",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:e2e:projects": "vitest run --config vitest.browser.config.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -4,12 +4,13 @@ Internal platform (the National IMA) for Hack4Impact chapters: a member and alum
 
 ## What's in the app
 
-| Area                                     | Pages / API                                          | Data                                                         |
-| ---------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------ |
-| Sign-in                                  | `/sign-in`, `/api/auth/*`                            | Postgres (`User`, `Session`, `MagicLinkToken`)               |
-| Member & alumni directory                | `/members`, `/admin/directory-audit`                 | Postgres (`Member`, `Alumni`, …)                             |
-| Sourced Project Exchange                 | `/exchange`, `/exchange/claims`, `/api/graphql`      | Postgres (`SourcedProject`, `ProjectClaim`, …)               |
-| Chapters, projects, volunteers, partners | `/chapters`, `/projects`, `/volunteers`, `/partners` | Notion, read-only. The create and edit pages don't save yet. |
+| Area                           | Pages / API                                        | Data                                                           |
+| ------------------------------ | -------------------------------------------------- | -------------------------------------------------------------- |
+| Sign-in                        | `/sign-in`, `/api/auth/*`                          | Postgres (`User`, `Session`, `MagicLinkToken`)                 |
+| Member & alumni directory      | `/members`, `/admin/directory-audit`               | Postgres (`Member`, `Alumni`, …)                               |
+| Sourced Project Exchange       | `/exchange`, `/exchange/claims`, `/api/graphql`    | Postgres (`SourcedProject`, `ProjectClaim`, …)                 |
+| Project archive                | `/projects`, `/projects/drafts`, `/api/projects/*` | Postgres (`Project`, …); uploads on disk (`PROJECT_MEDIA_DIR`) |
+| Chapters, volunteers, partners | `/chapters`, `/volunteers`, `/partners`            | Notion, read-only. The create and edit pages don't save yet.   |
 
 Built with Next.js 16 (App Router), Prisma 7 on PostgreSQL, Tailwind and GraphQL Yoga.
 
@@ -30,12 +31,13 @@ Optional: `ALLOW_DIRECTORY_SEED=true pnpm db:seed:directory` adds about 60 membe
 
 ### Environment variables
 
-| Variable         | Needed for                                                                                     |
-| ---------------- | ---------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`   | Everything. The example value matches `docker-compose.yml`.                                    |
-| `PUBLIC_URL`     | Links in magic-link emails (`http://localhost:3000` locally)                                   |
-| `PLUNK_API_KEY`  | Sending magic-link and claim emails. Leave empty locally: they are printed in the dev console. |
-| `NOTION_API_KEY` | The Notion-backed pages. Without it they load but show no rows.                                |
+| Variable            | Needed for                                                                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`      | Everything. The example value matches `docker-compose.yml`.                                                                                            |
+| `PUBLIC_URL`        | Links in magic-link emails (`http://localhost:3000` locally)                                                                                           |
+| `PLUNK_API_KEY`     | Sending magic-link and claim emails. Leave empty locally: they are printed in the dev console.                                                         |
+| `NOTION_API_KEY`    | The Notion-backed pages and the project form's partner search. Without it they load but show no rows.                                                  |
+| `PROJECT_MEDIA_DIR` | Where project uploads are stored. Defaults to `.data/project-media` (Git-ignored). In production it must be persistent storage, e.g. a Railway volume. |
 
 `db:seed` and `db:deploy` refuse to run against a non-local database unless `ALLOW_REMOTE_SEED` / `ALLOW_REMOTE_DEPLOY` is `"true"`.
 
@@ -283,6 +285,20 @@ prisma/
 scripts/expire-claims.ts
 e2e/                                # Playwright end-to-end tests
 ```
+
+## Project archive
+
+Projects live in Postgres (`Project`, `ProjectTeamMember`, `ProjectResourceLink`) and are linked to `Chapter` and `User`.
+
+- Members see published projects at `/projects` and their detail pages. Drafts are never shown to them.
+- Project leads and chapter leads create, edit and publish projects for their own chapter; the chapter is always set from their account. National Admins can do this for any chapter and are the only ones who can delete.
+- The add/edit form autosaves drafts. **Publish Changes** checks the stage's required fields and lists everything missing at once. Leads find unpublished work under **Resume a draft** (`/projects/drafts`).
+- Team members are picked from visible Member Directory profiles; partners from the Notion Partner Directory, with a free-text fallback and an optional uploaded photo.
+- Uploads (PNG, JPEG, WebP, GIF, MP4, WebM, up to 20 MB) are stored under `PROJECT_MEDIA_DIR`. Local paths in media fields must point at an uploaded file.
+
+API reference: [docs/projects-api.md](docs/projects-api.md). Walkthrough for leads and admins: [docs/projects-guide.md](docs/projects-guide.md).
+
+`pnpm test:e2e:projects` runs an opt-in browser check against a running local app (`PROJECT_E2E_URL`, default `http://localhost:3108`) using the same local `DATABASE_URL`.
 
 ## Contributing
 

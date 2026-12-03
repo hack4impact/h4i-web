@@ -10,7 +10,6 @@ import {
   ExchangeHeader,
   ExchangePage,
   XCard,
-  XHeading,
 } from "@/components/exchange/ExchangeShell";
 import { projectThumbnail } from "@/lib/projects/urls";
 import Link from "next/link";
@@ -64,7 +63,7 @@ export default async function ProjectsPage({
     <ExchangePage>
       <ExchangeHeader
         title="Project Directory"
-        subtitle="Every chapter's past and current projects, and the nonprofits they built them with."
+        className="border-x-ink/80 border-b pb-16"
         actions={
           canCreate && (
             <>
@@ -84,7 +83,7 @@ export default async function ProjectsPage({
           )
         }
       />
-      <div className="mt-28">
+      <div className="mt-24">
         <ProjectListControls
           query={query}
           chapters={chapters}
@@ -98,14 +97,14 @@ export default async function ProjectsPage({
           </p>
         )}
         <section className="mb-32" aria-label="Project records">
-          <div className="mb-16 flex items-baseline justify-between gap-12">
-            <XHeading className="font-semibold">Project records</XHeading>
-            <p className="text-x-ink text-[13px]" role="status">
+          <div className="mb-14 flex items-baseline justify-end gap-12">
+            <h2 className="sr-only">Project records</h2>
+            <p className="text-x-ink/80 text-[13px]" role="status">
               Results: {results.total}
             </p>
           </div>
           {records.length ? (
-            <ul className="grid grid-cols-1 gap-25 md:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-x-32 gap-y-28 md:grid-cols-2">
               {records.map((project) => (
                 <ArchiveProjectCard
                   key={project.id}
@@ -115,7 +114,6 @@ export default async function ProjectsPage({
                     project.demoMedia,
                     project.nonprofitPartnerPhoto
                   )}
-                  canEdit={canProjectAction(user, "edit", project.chapterId)}
                 />
               ))}
             </ul>

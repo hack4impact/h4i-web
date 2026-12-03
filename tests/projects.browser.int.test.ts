@@ -412,16 +412,14 @@ it("covers project browsing, mobile keyboard use and Lead/Admin publishing", asy
           )
           .waitFor();
       await page
-        .getByRole("button", { name: "+ Add Team Member", exact: true })
+        .getByRole("button", { name: "Add Team Member", exact: true })
         .click();
       await page.locator("#project-teamMembers-0-userId").fill(prefix);
       await page
         .getByRole("option", { name: new RegExp(prefix + " Developer") })
         .click();
       await page.locator("#project-teamMembers-0-role").fill("Developer");
-      await page
-        .getByRole("button", { name: "+ Add Link", exact: true })
-        .click();
+      await page.getByRole("button", { name: "Add Link", exact: true }).click();
       await page.locator("#project-resourceLinks-0-url").fill("not a url");
       await page
         .getByRole("button", { name: "Save Draft", exact: true })

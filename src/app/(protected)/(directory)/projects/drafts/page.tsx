@@ -5,7 +5,7 @@ import {
   ExchangePage,
   XCard,
 } from "@/components/exchange/ExchangeShell";
-import { StagePill } from "@/components/projects/ArchiveProjectCard";
+import { StageDot } from "@/components/projects/ArchiveProjectCard";
 import { requireRole } from "@/lib/auth/guards";
 import { EDITOR_ROLES } from "@/lib/auth/roles";
 import { listDraftProjects } from "@/lib/projects/service";
@@ -43,7 +43,7 @@ export default async function DraftsPage() {
                     {project.name || "Untitled project"}
                   </h2>
                   <div className="text-x-ink mt-6 flex flex-wrap items-center gap-8 text-[12px]">
-                    <StagePill stage={project.stage} />
+                    <StageDot stage={project.stage} />
                     {
                       chapters.find(
                         (chapter) => chapter.id === project.chapterId

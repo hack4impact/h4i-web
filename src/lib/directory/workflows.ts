@@ -8,14 +8,20 @@ import type {
   PrismaClient,
 } from "@prisma/client";
 import type { AppRole } from "@/types";
-import { canAssignUserRole, isDirectoryAdmin } from "@/lib/auth/roles";
+import {
+  canAssignUserRole,
+  canEditDirectoryProfile,
+  isDirectoryAdmin,
+} from "@/lib/auth/roles";
 import {
   hasDuplicateActiveDirectoryIdentities,
   type DirectoryVisibilityFields,
 } from "@/lib/directory/visibility";
 import {
   directoryProfileFieldsSchema,
+  ownerEditableProfileFieldsSchema,
   type DirectoryProfileFields,
+  type OwnerEditableProfileFields,
 } from "@/lib/validators/directory-profile";
 
 export type DirectoryActor = { userId: string; role: AppRole };
@@ -69,6 +75,33 @@ async function loadProfile(
       adminHidden: true,
     },
   });
+}
+
+/**
+ * Owner-editable fields → Prisma data.
+ *
+ * Spelled out rather than spread, for the same reason select.ts is an
+ * allow-list: a column added to Member / Alumni later must be opted into here
+ * deliberately. Every value may be undefined, which Prisma reads as "leave
+ * unchanged" — correct for a partial edit — or null, which clears it, so callers that need a concrete
+ * default (create) must supply it themselves.
+ */
+function ownerProfileFieldsToData(fields: OwnerEditableProfileFields) {
+  return {
+    displayName: fields.displayName,
+    contactEmail: fields.contactEmail,
+    linkedInUrl: fields.linkedInUrl,
+    githubUrl: fields.githubUrl,
+    websiteUrl: fields.websiteUrl,
+    instagramUrl: fields.instagramUrl,
+    graduationYear: fields.graduationYear,
+    major: fields.major,
+    location: fields.location,
+    skills: fields.skills,
+    interests: fields.interests,
+    bio: fields.bio,
+    position: fields.position as DirectoryPosition | null | undefined,
+  };
 }
 
 export async function approveProfile(
@@ -331,6 +364,147 @@ export async function setOwnDirectoryOptIn(
   }
 
   return updated;
+}
+
+/**
+ * A volunteer builds their own profile.
+ *
+ * Always PENDING and opted out, whatever the input says — the schema refuses
+ * approvalStatus and directoryOptIn outright, and these are set here rather
+ * than defaulted so the intent is visible at the call site. A self-made profile
+ * is therefore invisible to everyone but its owner and Nationals until an admin
+ * approves it AND the owner consents through setOwnDirectoryOptIn.
+ *
+ * Contrast createManualProfile, which starts APPROVED because an admin has
+ * already vetted the person, but unclaimed and opted out.
+ */
+export async function createOwnProfile(
+  db: DbClient,
+  actor: DirectoryActor,
+  kind: ProfileKind,
+  rawFields: OwnerEditableProfileFields
+) {
+  const fields = ownerEditableProfileFieldsSchema.parse(rawFields);
+
+  const create = async (tx: Prisma.TransactionClient) => {
+    // Member.userId / Alumni.userId are @unique. Checked explicitly so a second
+    // attempt reads as a domain error instead of a Prisma P2002 at the caller.
+    const existing =
+      kind === "MEMBER"
+        ? await tx.member.findUnique({ where: { userId: actor.userId } })
+        : await tx.alumni.findUnique({ where: { userId: actor.userId } });
+    if (existing) {
+      throw new Error(
+        kind === "MEMBER"
+          ? "Actor already owns a Member profile"
+          : "Actor already owns an Alumni profile"
+      );
+    }
+
+    const data = {
+      ...ownerProfileFieldsToData(fields),
+      // Array columns are non-nullable; an omitted list means empty, not unset.
+      skills: fields.skills ?? [],
+      interests: fields.interests ?? [],
+      userId: actor.userId,
+      approvalStatus: "PENDING" as DirectoryApprovalStatus,
+      directoryOptIn: false,
+      adminHidden: false,
+    };
+
+    const profile =
+      kind === "MEMBER"
+        ? await tx.member.create({ data })
+        : await tx.alumni.create({ data });
+
+    await writeAudit(tx, {
+      actorUserId: actor.userId,
+      action: "PROFILE_SELF_CREATED",
+      targetKind: kind,
+      targetId: profile.id,
+      metadata: { approvalStatus: "PENDING", directoryOptIn: false },
+    });
+
+    return profile;
+  };
+
+  return "$transaction" in db ? db.$transaction(create) : create(db);
+}
+
+/**
+ * Field edits on an existing profile, by its owner or by a directory admin.
+ *
+ * Three things this deliberately cannot do, because the schema omits them and
+ * the data mapper never names them:
+ *   userId         — ownership. The DB trigger would also force directoryOptIn
+ *                    false on any change, but refusing the input is the guard.
+ *   approvalStatus — moderation. approveProfile / rejectProfile only.
+ *   directoryOptIn — consent. setOwnDirectoryOptIn only, which carries the
+ *                    duplicate-identity check this path has no business redoing.
+ *
+ * Authorization is canEditDirectoryProfile, the same predicate the UI should
+ * use to decide whether to render an edit button.
+ */
+export async function updateProfileFields(
+  db: DbClient,
+  actor: DirectoryActor,
+  kind: ProfileKind,
+  profileId: string,
+  rawFields: OwnerEditableProfileFields
+) {
+  const fields = ownerEditableProfileFieldsSchema.parse(rawFields);
+
+  // An explicitly-passed `undefined` survives parsing as a present key, and
+  // Prisma reads it as "leave unchanged". Counting those would let an empty
+  // form write an audit row claiming an edit that never happened.
+  const changedFields = Object.entries(fields)
+    .filter(([, value]) => value !== undefined)
+    .map(([key]) => key)
+    .sort();
+
+  if (changedFields.length === 0) {
+    throw new Error("No fields to update");
+  }
+
+  const update = async (tx: Prisma.TransactionClient) => {
+    const existing = await loadProfile(tx, kind, profileId);
+    if (!existing) throw new Error("Not found");
+
+    if (
+      !canEditDirectoryProfile({
+        actorRole: actor.role,
+        actorUserId: actor.userId,
+        profileUserId: existing.userId,
+      })
+    ) {
+      throw new Error("Forbidden");
+    }
+
+    const data = ownerProfileFieldsToData(fields);
+
+    const profile =
+      kind === "MEMBER"
+        ? await tx.member.update({ where: { id: profileId }, data })
+        : await tx.alumni.update({ where: { id: profileId }, data });
+
+    // An admin editing their OWN profile is still the owner, so the action
+    // reflects the relationship to the row, not the actor's role.
+    const editedOwnRow = existing.userId === actor.userId;
+
+    await writeAudit(tx, {
+      actorUserId: actor.userId,
+      action: editedOwnRow ? "PROFILE_SELF_UPDATED" : "PROFILE_ADMIN_UPDATED",
+      targetKind: kind,
+      targetId: profileId,
+      // Field NAMES only. The log is for "who touched what, when"; copying the
+      // values in would duplicate directory PII into a second table.
+      metadata: { fields: changedFields },
+    });
+
+    return profile;
+  };
+
+  return "$transaction" in db ? db.$transaction(update) : update(db);
 }
 
 export function canRunMemberToAlumniTransition(input: {

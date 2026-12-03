@@ -112,3 +112,54 @@ export const directoryProfileFieldsSchema = z.object({
 export type DirectoryProfileFields = z.infer<
   typeof directoryProfileFieldsSchema
 >;
+
+/**
+ * Fields a profile OWNER may set on themselves.
+ *
+ * Derived from directoryProfileFieldsSchema rather than written out again, so
+ * a field added above cannot silently go missing here. Two deliberate removals:
+ *
+ * - directoryOptIn — consent has one entry point, setOwnDirectoryOptIn(). That
+ *   path carries the duplicate Member/Alumni visibility check and writes a
+ *   PROFILE_CONSENTED audit row. Accepting the flag through a generic field
+ *   update would route around both.
+ * - chapterId — chapter affiliation is identity, not profile content. Nationals
+ *   assign it, and the Ops API is the intended source of record.
+ *
+ * .strict() rather than Zod's default strip: an input carrying userId,
+ * approvalStatus or adminHidden is a privilege-escalation attempt, and it
+ * should fail loudly at the boundary instead of being quietly discarded.
+ */
+/**
+ * Optional profile fields an owner can remove again. `null` clears the value,
+ * and so does an empty or blank string (what a cleared form input sends).
+ * displayName is left out: a profile always needs a name.
+ */
+const clearable = <T extends z.ZodType>(schema: T) =>
+  z
+    .preprocess(
+      (value) =>
+        typeof value === "string" && value.trim() === "" ? null : value,
+      schema.nullable()
+    )
+    .optional();
+
+export const ownerEditableProfileFieldsSchema = directoryProfileFieldsSchema
+  .omit({ directoryOptIn: true, chapterId: true })
+  .extend({
+    contactEmail: clearable(contactEmailSchema),
+    linkedInUrl: clearable(safeHttpUrlSchema),
+    githubUrl: clearable(safeHttpUrlSchema),
+    websiteUrl: clearable(safeHttpUrlSchema),
+    instagramUrl: clearable(safeHttpUrlSchema),
+    graduationYear: clearable(graduationYearSchema),
+    major: clearable(majorSchema),
+    location: clearable(locationSchema),
+    bio: clearable(bioSchema),
+    position: clearable(directoryPositionSchema),
+  })
+  .strict();
+
+export type OwnerEditableProfileFields = z.infer<
+  typeof ownerEditableProfileFieldsSchema
+>;

@@ -1,5 +1,7 @@
 /**
- * Terminal check for approval / claim / transition / role-change rules.
+ * Terminal check for approval / claim / profile-write / transition /
+ * role-change rules, and for opt-out actually removing a profile from every
+ * directory read surface (list, detail, search).
  *
  * Does NOT reset or wipe your database. It creates a few temporary rows,
  * asserts behavior, then deletes those rows.
@@ -18,11 +20,20 @@ import {
   claimProfileWithToken,
   createClaimToken,
   createManualProfile,
+  createOwnProfile,
   rejectProfile,
   setOwnDirectoryOptIn,
   transitionMemberToAlumni,
+  updateProfileFields,
 } from "../src/lib/directory/workflows";
-import { isMemberFacingDirectoryVisible } from "../src/lib/directory/visibility";
+import {
+  directoryDetailWhere,
+  directoryListWhere,
+  isMemberFacingDirectoryVisible,
+  type DirectoryViewer,
+} from "../src/lib/directory/visibility";
+import { searchDirectoryProfiles } from "../src/lib/directory/search";
+import { parseDirectorySearchParams } from "../src/lib/validators/directory-search";
 
 function assertLocal() {
   const url = process.env.DATABASE_URL;
@@ -147,6 +158,130 @@ async function main() {
         isMemberFacingDirectoryVisible(alumni)
       ),
       "member and alumni must not both be visible"
+    );
+
+    // Owner profile management: self-create, field edits, and opt-out.
+    const selfOwner = await db.user.create({
+      data: { email: `wf-self-${t}@example.com`, role: "MEMBER" },
+    });
+    userIds.push(selfOwner.id);
+    const selfActor = { userId: selfOwner.id, role: "MEMBER" as const };
+
+    // Unique token so the search assertion can only match this one row.
+    const marker = `wfselfmarker${t}`;
+    const self = await createOwnProfile(db, selfActor, "MEMBER", {
+      displayName: "Self Sam",
+      bio: `Marker ${marker}`,
+    });
+    memberIds.push(self.id);
+    assert(self.userId === selfOwner.id, "self-create owned by its creator");
+    assert(self.approvalStatus === "PENDING", "self-create starts pending");
+    assert(self.directoryOptIn === false, "self-create starts opted out");
+    assert(
+      !isMemberFacingDirectoryVisible(self),
+      "self-create not visible until approved and consented"
+    );
+
+    let duplicateBlocked = false;
+    try {
+      await createOwnProfile(db, selfActor, "MEMBER", { displayName: "Twin" });
+    } catch {
+      duplicateBlocked = true;
+    }
+    assert(duplicateBlocked, "one Member profile per user");
+
+    // PRD must: a member cannot edit another member's record.
+    let strangerBlocked = false;
+    try {
+      await updateProfileFields(db, ownerActor, "MEMBER", self.id, {
+        bio: "hijacked",
+      });
+    } catch {
+      strangerBlocked = true;
+    }
+    assert(strangerBlocked, "a member cannot edit another member's record");
+
+    await updateProfileFields(db, selfActor, "MEMBER", self.id, {
+      major: "Information Science",
+    });
+    await updateProfileFields(db, natActor, "MEMBER", self.id, {
+      location: "Ithaca, NY",
+    });
+    const edited = await db.member.findUniqueOrThrow({
+      where: { id: self.id },
+    });
+    assert(edited.major === "Information Science", "owner edit applied");
+    assert(edited.location === "Ithaca, NY", "Nationals may edit any record");
+    assert(edited.userId === selfOwner.id, "edits never move ownership");
+    assert(edited.approvalStatus === "PENDING", "edits never approve");
+    assert(edited.directoryOptIn === false, "edits never grant consent");
+
+    // Publish it, so the opt-out below has something to take away.
+    await approveProfile(db, natActor, "MEMBER", self.id);
+    await setOwnDirectoryOptIn(db, selfActor, "MEMBER", self.id, true);
+    const live = await db.member.findUniqueOrThrow({ where: { id: self.id } });
+    assert(
+      isMemberFacingDirectoryVisible(live),
+      "visible after approval and consent"
+    );
+
+    // The three read surfaces. All derive from MEMBER_FACING_VISIBILITY, but
+    // they reach it by different routes — Prisma where, Prisma where plus an
+    // owner branch, and hand-written SQL — so each is checked separately.
+    const inList = async () =>
+      (
+        await db.member.findMany({
+          where: directoryListWhere(),
+          select: { id: true },
+        })
+      ).some((row) => row.id === self.id);
+
+    const inDetailFor = async (viewer: DirectoryViewer) =>
+      (await db.member.findFirst({
+        where: { id: self.id, ...directoryDetailWhere(viewer) },
+        select: { id: true },
+      })) != null;
+
+    const inSearch = async () =>
+      (
+        await searchDirectoryProfiles(
+          db,
+          parseDirectorySearchParams({ q: marker, kind: "member" })
+        )
+      ).items.some((hit) => hit.id === self.id);
+
+    const strangerViewer: DirectoryViewer = {
+      userId: owner.id,
+      role: "MEMBER",
+    };
+
+    assert(await inList(), "a visible profile appears in list reads");
+    assert(
+      await inDetailFor(strangerViewer),
+      "a visible profile appears in detail reads"
+    );
+    assert(await inSearch(), "a visible profile appears in search");
+
+    // Opt out. PRD edge case: "previously allowed profile no longer able to be
+    // displayed to user".
+    await setOwnDirectoryOptIn(db, selfActor, "MEMBER", self.id, false);
+
+    assert(!(await inList()), "opt-out removes the profile from list reads");
+    assert(
+      !(await inDetailFor(strangerViewer)),
+      "opt-out removes the profile from detail reads"
+    );
+    assert(!(await inSearch()), "opt-out removes the profile from search");
+
+    // Opting out hides you from other members, not from yourself or from the
+    // admins who moderate you.
+    assert(
+      await inDetailFor(selfActor),
+      "the owner still reaches their own opted-out profile"
+    );
+    assert(
+      await inDetailFor(natActor),
+      "Nationals still reach an opted-out profile on detail"
     );
 
     // Role changes: directory admins only, never on their own account

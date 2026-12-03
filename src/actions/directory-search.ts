@@ -6,6 +6,7 @@ import { searchDirectoryProfiles } from "@/lib/directory/search";
 import { memberFacingDirectoryWhere } from "@/lib/directory/visibility";
 import {
   parseDirectorySearchParams,
+  serializeDirectorySearchParams,
   type DirectorySearchParams,
 } from "@/lib/validators/directory-search";
 
@@ -21,21 +22,25 @@ export async function searchDirectory(
 ) {
   await assertSession();
 
-  const params =
+  // Server actions are public endpoints, so never trust an already-parsed
+  // object from the client: round-trip it through the URL format and parse it
+  // again, which applies every limit (page size, tag count, string lengths).
+  const looksParsed =
     input &&
     typeof input === "object" &&
+    !(input instanceof URLSearchParams) &&
     "page" in input &&
-    "pageSize" in input &&
-    "kind" in input &&
-    "sort" in input &&
-    "order" in input
-      ? (input as DirectorySearchParams)
-      : parseDirectorySearchParams(
-          input as
-            | URLSearchParams
-            | Record<string, string | string[] | undefined>
-            | undefined
-        );
+    "pageSize" in input;
+  const params = parseDirectorySearchParams(
+    looksParsed
+      ? new URLSearchParams(
+          serializeDirectorySearchParams(input as DirectorySearchParams)
+        )
+      : (input as
+          | URLSearchParams
+          | Record<string, string | string[] | undefined>
+          | undefined)
+  );
 
   return searchDirectoryProfiles(db, params);
 }

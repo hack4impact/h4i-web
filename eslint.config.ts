@@ -17,6 +17,10 @@ const DIRECTORY_QUERY_ALLOWLIST = [
   "src/lib/directory/search.ts",
   "src/actions/members.ts",
   "src/actions/alumni.ts",
+  // Project team-member pickers (#32); they apply directoryListWhere /
+  // directoryDetailWhere themselves.
+  "src/lib/projects/references.ts",
+  "src/lib/projects/service.ts",
 ];
 
 const DIRECTORY_QUERY_MESSAGE =

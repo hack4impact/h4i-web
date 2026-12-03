@@ -1,5 +1,5 @@
 import { createGraphQLError, createSchema } from "graphql-yoga";
-import type { Prisma } from "@prisma/client";
+import type { ClaimStatus, Prisma, SourcedProjectStatus } from "@prisma/client";
 import type { z } from "zod";
 import { db } from "@/lib/db";
 import {
@@ -15,7 +15,13 @@ import {
 } from "@/lib/sourced-projects/listing-input";
 import { canManageListing } from "@/lib/sourced-projects/permissions";
 import {
+  ADMIN_ROLES,
+  CHAPTER_LEADERSHIP_ROLES,
+  hasRole,
+} from "@/lib/auth/roles";
+import {
   ClaimError,
+  claimSelect,
   closeClaimsForWithdrawal,
   requestClaim,
   resolveClaim,
@@ -26,6 +32,7 @@ export type GraphQLContext = { viewer: Viewer | null };
 
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 50;
+const MAX_CLAIMS = 200;
 
 const typeDefs = /* GraphQL */ `
   enum SourcedProjectStatus {
@@ -130,7 +137,9 @@ const typeDefs = /* GraphQL */ `
   }
 
   input ListingFilter {
+    "Takes precedence over statusIn."
     status: SourcedProjectStatus
+    statusIn: [SourcedProjectStatus!]
     causeArea: CauseArea
     sourcingChapterId: ID
   }
@@ -189,6 +198,17 @@ const typeDefs = /* GraphQL */ `
     listing(id: ID!): Listing
     "Every chapter, by name."
     chapters: [Chapter!]!
+    """
+    Claims on the viewer's chapter's listings (INCOMING) or made by the
+    viewer's chapter (OUTGOING), newest first, for live listings only. Admins
+    see every chapter's incoming claims. Chapter leads and admins only.
+    """
+    claims(direction: ClaimDirection!, status: ClaimStatus): [Claim!]!
+  }
+
+  enum ClaimDirection {
+    INCOMING
+    OUTGOING
   }
 
   "Restricted to chapter leaders of the sourcing chapter and admins."
@@ -219,7 +239,8 @@ type ListingsArgs = {
   first?: number | null;
   after?: string | null;
   filter?: {
-    status?: Prisma.SourcedProjectWhereInput["status"] | null;
+    status?: SourcedProjectStatus | null;
+    statusIn?: SourcedProjectStatus[] | null;
     causeArea?: Prisma.SourcedProjectWhereInput["causeArea"] | null;
     sourcingChapterId?: string | null;
   } | null;
@@ -307,6 +328,9 @@ export const schema = createSchema<GraphQLContext>({
         );
 
         const where: Prisma.SourcedProjectWhereInput = { withdrawnAt: null };
+        if (args.filter?.statusIn?.length) {
+          where.status = { in: args.filter.statusIn };
+        }
         if (args.filter?.status) where.status = args.filter.status;
         if (args.filter?.causeArea) where.causeArea = args.filter.causeArea;
         if (args.filter?.sourcingChapterId) {
@@ -358,6 +382,50 @@ export const schema = createSchema<GraphQLContext>({
           select: listingSelect(viewer),
         });
         return row ? toListingView(row, viewer) : null;
+      },
+
+      async claims(
+        _,
+        args: {
+          direction: "INCOMING" | "OUTGOING";
+          status?: ClaimStatus | null;
+        },
+        ctx
+      ) {
+        const viewer = requireViewer(ctx);
+        if (!hasRole(viewer.role, CHAPTER_LEADERSHIP_ROLES)) {
+          throw userError(
+            "FORBIDDEN",
+            "Only chapter leads and admins can view claims"
+          );
+        }
+        const isAdmin = hasRole(viewer.role, ADMIN_ROLES);
+        // Admins have no chapter: they see every incoming claim and no outgoing.
+        if (!viewer.chapterId && !(isAdmin && args.direction === "INCOMING")) {
+          return [];
+        }
+
+        const where: Prisma.ProjectClaimWhereInput = {
+          sourcedProject: {
+            withdrawnAt: null,
+            ...(args.direction === "INCOMING" &&
+              !isAdmin && { sourcingChapterId: viewer.chapterId! }),
+          },
+          ...(args.direction === "OUTGOING" && {
+            claimingChapterId: viewer.chapterId!,
+          }),
+          ...(args.status && { status: args.status }),
+        };
+        return db.projectClaim.findMany({
+          where,
+          // Loaded with the claim so Claim.listing needs no query per row.
+          select: {
+            ...claimSelect,
+            sourcedProject: { select: listingSelect(viewer) },
+          },
+          orderBy: [{ requestedAt: "desc" }, { id: "desc" }],
+          take: MAX_CLAIMS,
+        });
       },
 
       chapters(_, __, ctx) {
@@ -471,8 +539,18 @@ export const schema = createSchema<GraphQLContext>({
       requestedAt: (parent) => toIso(parent, "requestedAt"),
       resolvedAt: (parent) =>
         parent.resolvedAt ? toIso(parent, "resolvedAt") : null,
-      async listing(parent: { sourcedProjectId: string }, _, ctx) {
+      async listing(
+        parent: {
+          sourcedProjectId: string;
+          sourcedProject?: Parameters<typeof toListingView>[0];
+        },
+        _,
+        ctx
+      ) {
         const viewer = requireViewer(ctx);
+        if (parent.sourcedProject) {
+          return toListingView(parent.sourcedProject, viewer);
+        }
         const row = await db.sourcedProject.findFirst({
           where: { id: parent.sourcedProjectId, withdrawnAt: null },
           select: listingSelect(viewer),

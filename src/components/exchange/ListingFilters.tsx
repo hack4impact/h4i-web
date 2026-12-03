@@ -12,8 +12,10 @@ import {
 } from "@/components/ui/Form";
 import { MAX_SEARCH_LENGTH } from "@/lib/sourced-projects/listing-input";
 import {
+  ANY_STATUS,
   hasListingQuery,
   SEARCH_PARAMS,
+  statusParamOf,
 } from "@/lib/sourced-projects/listing-search";
 import {
   CAUSE_AREA_LABELS,
@@ -56,7 +58,7 @@ export function ListingFilters({
 
   const current: Record<QueryKey, string> = {
     search: urlSearch,
-    status: query.filter?.status ?? "",
+    status: statusParamOf(query),
     causeArea: query.filter?.causeArea ?? "",
     sourcingChapterId: query.filter?.sourcingChapterId ?? "",
   };
@@ -99,7 +101,8 @@ export function ListingFilters({
     key: Exclude<QueryKey, "search">,
     label: string,
     allLabel: string,
-    options: [value: string, label: string][]
+    options: [value: string, label: string][],
+    extraOptions: [value: string, label: string][] = []
   ) => (
     <FormField className="min-w-160 flex-1 sm:flex-none">
       <FormLabel className="text-gray-3 font-normal">{label}</FormLabel>
@@ -108,7 +111,7 @@ export function ListingFilters({
         onValueChange={(value) => navigate({ [key]: value })}
       >
         <option value="">{allLabel}</option>
-        {options.map(([value, optionLabel]) => (
+        {[...options, ...extraOptions].map(([value, optionLabel]) => (
           <option key={value} value={value}>
             {optionLabel}
           </option>
@@ -143,8 +146,9 @@ export function ListingFilters({
         {filterSelect(
           "status",
           "Status",
-          "Any status",
-          Object.entries(STATUS_LABELS)
+          "Open (available or pending)",
+          Object.entries(STATUS_LABELS),
+          [[ANY_STATUS, "Any status"]]
         )}
         {filterSelect(
           "causeArea",

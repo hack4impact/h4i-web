@@ -15,6 +15,14 @@ export const SEARCH_PARAMS = {
   sourcingChapterId: "chapter",
 } as const;
 
+// Default browse shows only listings a chapter can still pick up; claimed and
+// finished ones need `status=ALL` or a specific status.
+export const OPEN_STATUSES = [
+  "AVAILABLE",
+  "CLAIM_PENDING",
+] as const satisfies SourcedProjectStatus[];
+export const ANY_STATUS = "ALL";
+
 type SearchParams = Record<string, string | string[] | undefined>;
 
 const first = (value: string | string[] | undefined) =>
@@ -35,9 +43,9 @@ export function parseListingSearchParams(params: SearchParams): ListingsQuery {
   );
 
   const filter = {
-    ...(isKeyOf(STATUS_LABELS, status) && {
-      status: status as SourcedProjectStatus,
-    }),
+    ...(isKeyOf(STATUS_LABELS, status)
+      ? { status: status as SourcedProjectStatus }
+      : status !== ANY_STATUS && { statusIn: [...OPEN_STATUSES] }),
     ...(isKeyOf(CAUSE_AREA_LABELS, causeArea) && {
       causeArea: causeArea as CauseArea,
     }),
@@ -50,5 +58,15 @@ export function parseListingSearchParams(params: SearchParams): ListingsQuery {
   };
 }
 
+// The `status` URL value for a parsed query: "" for the open-only default.
+export const statusParamOf = (query: ListingsQuery) =>
+  query.filter?.status ?? (query.filter?.statusIn ? "" : ANY_STATUS);
+
+// True when the viewer narrowed or widened the default browse.
 export const hasListingQuery = (query: ListingsQuery) =>
-  Boolean(query.search || query.filter);
+  Boolean(
+    query.search ||
+    query.filter?.causeArea ||
+    query.filter?.sourcingChapterId ||
+    statusParamOf(query)
+  );

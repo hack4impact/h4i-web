@@ -30,12 +30,12 @@ Optional: `ALLOW_DIRECTORY_SEED=true pnpm db:seed:directory` adds about 60 membe
 
 ### Environment variables
 
-| Variable         | Needed for                                                                              |
-| ---------------- | --------------------------------------------------------------------------------------- |
-| `DATABASE_URL`   | Everything. The example value matches `docker-compose.yml`.                             |
-| `PUBLIC_URL`     | Links in magic-link emails (`http://localhost:3000` locally)                            |
-| `PLUNK_API_KEY`  | Sending magic-link emails. Leave empty locally: the link is printed in the dev console. |
-| `NOTION_API_KEY` | The Notion-backed pages. Without it they load but show no rows.                         |
+| Variable         | Needed for                                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`   | Everything. The example value matches `docker-compose.yml`.                                    |
+| `PUBLIC_URL`     | Links in magic-link emails (`http://localhost:3000` locally)                                   |
+| `PLUNK_API_KEY`  | Sending magic-link and claim emails. Leave empty locally: they are printed in the dev console. |
+| `NOTION_API_KEY` | The Notion-backed pages. Without it they load but show no rows.                                |
 
 `db:seed` and `db:deploy` refuse to run against a non-local database unless `ALLOW_REMOTE_SEED` / `ALLOW_REMOTE_DEPLOY` is `"true"`.
 
@@ -104,14 +104,16 @@ Listings are served over GraphQL at `/api/graphql` (GraphiQL is enabled outside 
 - `listings(first, after, filter, search)` returns paginated, non-withdrawn listings from every chapter, newest first. `filter` narrows by `status`, `causeArea`, and `sourcingChapterId`; `search` does a case-insensitive match on title, description, and scope.
 - `listing(id)` returns one listing.
 - `chapters` returns every chapter by name, for the filter panel and the admin chapter picker.
+- `claims(direction, status)` returns claims on the viewer's chapter's listings (`INCOMING`) or made by the viewer's chapter (`OUTGOING`). Admins see every chapter's incoming claims. Members get `FORBIDDEN`.
 - `createListing(input)`, `updateListing(id, input)`, and `withdrawListing(id)` are limited to leads of the sourcing chapter and admins (`FORBIDDEN` otherwise). Input is validated with zod (`src/lib/sourced-projects/listing-input.ts`); failures return `BAD_USER_INPUT` with per-field `issues`. Withdrawing sets `withdrawnAt`, and listings are never hard-deleted.
 
 Client contact fields and partner notes are exposed under `contact`. For anyone who isn't a `CHAPTER_LEAD` or `NATIONAL_ADMIN`, they are never selected from the database and `contact` is `null` (see `src/lib/sourced-projects/contact-gating.ts`).
 
 ### Pages
 
-- `/exchange` lists every chapter's projects. Search and filters (status, cause area, chapter) live in the URL as `q`, `status`, `cause`, and `chapter`, so a filtered view can be shared or reloaded. Unknown values are ignored.
-- `/exchange/[id]` is the detail page. Leads of the sourcing chapter and admins also get Edit and Withdraw.
+- `/exchange` lists every chapter's open projects (available or claim pending). Pick a status, or "Any status" (`status=ALL`), to see claimed and finished ones. Search and filters (status, cause area, chapter) live in the URL as `q`, `status`, `cause`, and `chapter`, so a filtered view can be shared or reloaded. Unknown values are ignored.
+- `/exchange/[id]` is the detail page. Leads of the sourcing chapter and admins also get Edit and Withdraw. The Claim panel shows each viewer only the claim actions the API allows them (`src/lib/sourced-projects/claim-view.ts`). The Client contact panel is locked for members.
+- `/exchange/claims` is where leads approve or reject requests for their listings and follow their own chapter's requests. It's linked from the sidebar for leads and admins.
 - `/exchange/new` and `/exchange/[id]/edit` are the posting and edit form. It validates with the same zod schema as the API and warns, without blocking, when an email or phone number is typed into a field every member can read (`src/lib/sourced-projects/contact-detection.ts`).
 
 ### Claims
@@ -129,7 +131,7 @@ Every claim status change goes through `src/lib/sourced-projects/claims.ts`, whi
 - A transition that no longer applies (for example, approving a claim that was just rejected) returns `CONFLICT`. When two chapters claim the same listing at once, one gets `CONFLICT`. The one-active-claim index in the migration is a second guard.
 - Pending claims expire after 14 days (`CLAIM_TIMEOUT_DAYS`) and the listing returns to `AVAILABLE`. Schedule `pnpm claims:expire` to run daily. A stale claim is also expired when another chapter requests the same listing.
 - Withdrawing a listing rejects its pending claim. A listing with an approved claim can't be withdrawn until the claim is abandoned.
-- New claims emit `claimRequested` on `claimEvents` (`src/lib/sourced-projects/claim-events.ts`) for notifications to subscribe to.
+- New claims emit `claimRequested` on `claimEvents` (`src/lib/sourced-projects/claim-events.ts`). `claim-notifications.ts` subscribes and emails every lead of the sourcing chapter through Plunk, or the National Admins if the chapter has no lead. Without `PLUNK_API_KEY` the email, including its review link, is printed in the dev console.
 
 ## Tests and checks
 

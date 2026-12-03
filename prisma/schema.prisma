@@ -144,6 +144,9 @@ model SourcedProject {
   scope             String
   causeArea         CauseArea
   techContext       String?
+  // A link to a photo (any https image URL). Listings without one show a
+  // cause-area banner instead.
+  coverImageUrl     String?
   status            SourcedProjectStatus @default(AVAILABLE)
   handoffNotes      String
   sourcingChapterId String

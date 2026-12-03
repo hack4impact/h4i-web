@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CauseBanner } from "@/components/exchange/CauseBanner";
+import { CoverImage } from "@/components/exchange/CoverImage";
 import { Chip } from "@/components/exchange/ExchangeShell";
 import { StatusBadge } from "@/components/exchange/StatusBadge";
 import { VerifiedDate } from "@/components/exchange/VerifiedDate";
@@ -19,9 +19,12 @@ export function ProjectInfoCard({ listing }: { listing: ListingSummary }) {
       title={listing.title}
       className="group border-x-line bg-x-card relative block h-222 overflow-hidden rounded-[7px] border outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus)"
     >
-      {/* Listings have no photo yet; the cause-area banner stands in. */}
       <div className="border-x-image-line rounded-4 absolute inset-x-11 top-11 h-96 overflow-hidden border">
-        <CauseBanner causeArea={listing.causeArea} className="h-full w-full" />
+        <CoverImage
+          src={listing.coverImageUrl}
+          causeArea={listing.causeArea}
+          className="block h-full w-full"
+        />
       </div>
       <span className="absolute top-19 left-19 z-10">
         <StatusBadge status={listing.status} />

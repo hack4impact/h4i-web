@@ -26,6 +26,7 @@ const LISTING_FIELDS = /* GraphQL */ `
   scope
   causeArea
   techContext
+  coverImageUrl
   status
   lastVerifiedAt
   sourcingChapter { id }
@@ -84,6 +85,7 @@ type Listing = {
   scope: string;
   causeArea: string;
   techContext: string | null;
+  coverImageUrl: string | null;
   lastVerifiedAt: string;
   sourcingChapter: { id: string };
   links: { label: string; url: string; linkType: string }[];
@@ -181,6 +183,24 @@ describe("createListing", () => {
     expect(listing.techContext).toBeNull();
   });
 
+  it("stores an https cover photo link and rejects other links", async () => {
+    const url = "https://images.example.org/garden.jpg";
+    const listing = await create(LEAD, { coverImageUrl: ` ${url} ` });
+    expect(listing.coverImageUrl).toBe(url);
+
+    for (const coverImageUrl of [
+      "http://images.example.org/garden.jpg",
+      "javascript:alert(1)",
+      "not a link",
+    ]) {
+      const result = await run(CREATE, LEAD, {
+        input: validInput({ coverImageUrl }),
+      });
+      expect(errorCode(result)).toBe("BAD_USER_INPUT");
+      expect(issuePaths(result)).toEqual(["coverImageUrl"]);
+    }
+  });
+
   it("lets an admin post for any chapter", async () => {
     const listing = await create(ADMIN, {
       sourcingChapterId: "chapter-gt",
@@ -233,6 +253,7 @@ describe("updateListing", () => {
       input: {
         title: "Renamed",
         techContext: "",
+        coverImageUrl: "",
         links: [
           { label: "Repo", url: "https://github.com/x/y", linkType: "REPO" },
         ],
@@ -243,6 +264,7 @@ describe("updateListing", () => {
 
     expect(after.title).toBe("Renamed");
     expect(after.techContext).toBeNull();
+    expect(after.coverImageUrl).toBeNull();
     expect(after.description).toBe(before.description);
     expect(after.links).toEqual([
       { label: "Repo", url: "https://github.com/x/y", linkType: "REPO" },

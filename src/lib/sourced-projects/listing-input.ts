@@ -24,12 +24,24 @@ const linkInput = z.object({
   linkType: z.enum(LinkType).default("OTHER"),
 });
 
+// An https link to an image. Blank clears it.
+const optionalImageUrl = z
+  .string()
+  .trim()
+  .max(2000)
+  .nullable()
+  .transform((value) => value || null)
+  .pipe(
+    z.url({ protocol: /^https$/, error: "Must be an https:// link" }).nullable()
+  );
+
 const listingFields = z.object({
   title: text(200),
   description: text(5000),
   scope: text(5000),
   causeArea: z.enum(CauseArea),
   techContext: optionalText(2000).optional(),
+  coverImageUrl: optionalImageUrl.optional(),
   handoffNotes: text(5000),
   clientOrgName: text(200),
   clientContactName: text(200),

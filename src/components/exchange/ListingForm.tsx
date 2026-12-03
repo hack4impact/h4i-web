@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { Lock, Plus, TriangleAlert, X } from "lucide-react";
-import type { LinkType } from "@prisma/client";
+import type { CauseArea, LinkType } from "@prisma/client";
+import { CoverImage } from "@/components/exchange/CoverImage";
 import { Button } from "@/components/ui/Button";
 import {
   Form,
@@ -44,6 +45,7 @@ type TextFieldName =
   | "description"
   | "scope"
   | "techContext"
+  | "coverImageUrl"
   | "handoffNotes"
   | "clientOrgName"
   | "clientContactName"
@@ -77,6 +79,7 @@ function initialValues(listing?: ListingDetail): Values {
     description: listing?.description ?? "",
     scope: listing?.scope ?? "",
     techContext: listing?.techContext ?? "",
+    coverImageUrl: listing?.coverImageUrl ?? "",
     handoffNotes: listing?.handoffNotes ?? "",
     clientOrgName: contact?.clientOrgName ?? "",
     clientContactName: contact?.clientContactName ?? "",
@@ -337,6 +340,18 @@ export function ListingForm({
           description: "What's in and out of scope for the claiming chapter.",
           warnOnContactInfo: true,
         })}
+        {textField("coverImageUrl", "Cover photo link", {
+          optional: true,
+          description:
+            "An https:// link to a photo of the project or the nonprofit's work. Shown on the project card.",
+        })}
+        {values.coverImageUrl.startsWith("https://") && (
+          <CoverImage
+            src={values.coverImageUrl}
+            causeArea={(values.causeArea || "OTHER") as CauseArea}
+            className="border-x-image-line h-96 max-w-[364px] rounded-[4px] border"
+          />
+        )}
         {textField("techContext", "Tech context", {
           optional: true,
           rows: 2,

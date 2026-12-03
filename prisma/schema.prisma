@@ -220,6 +220,11 @@ enum DirectoryAuditAction {
   PROFILE_MANUAL_CREATED
   PROFILE_CLAIMED
   PROFILE_CONSENTED
+  // Owner built their own profile. Always lands PENDING and opted out.
+  PROFILE_SELF_CREATED
+  // Field edits only. Ownership, approval and opt-in never move through these.
+  PROFILE_SELF_UPDATED
+  PROFILE_ADMIN_UPDATED
   MEMBER_TO_ALUMNI_TRANSITIONED
   USER_ROLE_CHANGED
 }

@@ -3,6 +3,7 @@ import type { AppRole } from "@/types";
 import {
   DIRECTORY_ADMIN_ROLES,
   canAssignUserRole,
+  canEditDirectoryProfile,
   isDirectoryAdmin,
 } from "./roles";
 
@@ -88,6 +89,70 @@ describe("canAssignUserRole", () => {
         targetUserId: "u1",
         targetCurrentRole: "MEMBER",
         nextRole: "COD" as AppRole,
+      })
+    ).toBe(false);
+  });
+});
+
+describe("canEditDirectoryProfile", () => {
+  it("lets the owner edit their own profile", () => {
+    expect(
+      canEditDirectoryProfile({
+        actorRole: "MEMBER",
+        actorUserId: "owner",
+        profileUserId: "owner",
+      })
+    ).toBe(true);
+  });
+
+  it("lets Nationals edit any record, claimed or not", () => {
+    expect(
+      canEditDirectoryProfile({
+        actorRole: "NATIONAL_ADMIN",
+        actorUserId: "nat",
+        profileUserId: "someone_else",
+      })
+    ).toBe(true);
+    expect(
+      canEditDirectoryProfile({
+        actorRole: "NATIONAL_ADMIN",
+        actorUserId: "nat",
+        profileUserId: null,
+      })
+    ).toBe(true);
+  });
+
+  it("blocks every other volunteer, chapter and project leads included", () => {
+    for (const actorRole of [
+      "MEMBER",
+      "CHAPTER_LEAD",
+      "PROJECT_LEAD",
+    ] as const) {
+      expect(
+        canEditDirectoryProfile({
+          actorRole,
+          actorUserId: "other",
+          profileUserId: "owner",
+        })
+      ).toBe(false);
+    }
+  });
+
+  it("blocks non-admins on unclaimed profiles", () => {
+    // profileUserId is null on an unclaimed row. A plain equality check with a
+    // falsy actor id would match it and expose every unclaimed profile.
+    expect(
+      canEditDirectoryProfile({
+        actorRole: "MEMBER",
+        actorUserId: "someone",
+        profileUserId: null,
+      })
+    ).toBe(false);
+    expect(
+      canEditDirectoryProfile({
+        actorRole: "MEMBER",
+        actorUserId: "",
+        profileUserId: null,
       })
     ).toBe(false);
   });

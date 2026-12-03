@@ -3,6 +3,7 @@ import {
   directoryProfileFieldsSchema,
   graduationYearSchema,
   normalizeTagList,
+  ownerEditableProfileFieldsSchema,
   safeHttpUrlSchema,
 } from "./directory-profile";
 
@@ -54,5 +55,119 @@ describe("directory profile validators", () => {
       "Go",
       "Rust",
     ]);
+  });
+});
+
+describe("owner-editable profile fields", () => {
+  it("accepts the ordinary profile fields an owner may set", () => {
+    const parsed = ownerEditableProfileFieldsSchema.parse({
+      displayName: "Alex Member",
+      contactEmail: "alex@example.com",
+      linkedInUrl: "https://linkedin.com/in/alex",
+      graduationYear: 2027,
+      major: "Information Science",
+      location: "Ithaca, NY",
+      skills: ["TypeScript"],
+      interests: ["Civic tech"],
+      bio: "Building for nonprofits.",
+      position: "DEVELOPER",
+    });
+    expect(parsed.displayName).toBe("Alex Member");
+    expect(parsed.position).toBe("DEVELOPER");
+  });
+
+  it("stays optional-only, so a partial edit is valid", () => {
+    expect(ownerEditableProfileFieldsSchema.parse({})).toEqual({});
+  });
+
+  it("rejects moderation and ownership fields instead of stripping them", () => {
+    // Zod's default is to drop unknown keys silently. These must throw: a
+    // request carrying them is an escalation attempt, not a typo.
+    for (const escalation of [
+      { userId: "user_someone_else" },
+      { approvalStatus: "APPROVED" },
+      { adminHidden: false },
+      { id: "member_1" },
+    ]) {
+      expect(() =>
+        ownerEditableProfileFieldsSchema.parse(escalation)
+      ).toThrow();
+    }
+  });
+
+  it("rejects directoryOptIn — consent only moves through setOwnDirectoryOptIn", () => {
+    expect(() =>
+      ownerEditableProfileFieldsSchema.parse({ directoryOptIn: true })
+    ).toThrow();
+    // Still accepted on the admin-facing schema, which createManualProfile uses.
+    expect(
+      directoryProfileFieldsSchema.parse({ directoryOptIn: true })
+    ).toEqual({ directoryOptIn: true });
+  });
+
+  it("rejects chapterId — chapter affiliation is assigned, not self-served", () => {
+    expect(() =>
+      ownerEditableProfileFieldsSchema.parse({
+        chapterId: "clz0000000000000000000000",
+      })
+    ).toThrow();
+  });
+
+  it("keeps the shared field rules, so URL and length checks still apply", () => {
+    expect(() =>
+      ownerEditableProfileFieldsSchema.parse({
+        linkedInUrl: "javascript:alert(1)",
+      })
+    ).toThrow();
+    expect(() =>
+      ownerEditableProfileFieldsSchema.parse({ displayName: "   " })
+    ).toThrow();
+    expect(() =>
+      ownerEditableProfileFieldsSchema.parse({ graduationYear: 1800 })
+    ).toThrow();
+  });
+
+  it("lets an owner clear optional fields with null or an empty string", () => {
+    expect(
+      ownerEditableProfileFieldsSchema.parse({
+        linkedInUrl: null,
+        contactEmail: "",
+        location: "   ",
+        graduationYear: null,
+        position: null,
+        skills: [],
+      })
+    ).toEqual({
+      linkedInUrl: null,
+      contactEmail: null,
+      location: null,
+      graduationYear: null,
+      position: null,
+      skills: [],
+    });
+  });
+
+  it("still requires a display name, and still validates non-empty values", () => {
+    expect(() =>
+      ownerEditableProfileFieldsSchema.parse({ displayName: null })
+    ).toThrow();
+    expect(() =>
+      ownerEditableProfileFieldsSchema.parse({ linkedInUrl: "ftp://x.org" })
+    ).toThrow();
+    expect(() =>
+      ownerEditableProfileFieldsSchema.parse({ contactEmail: "not-an-email" })
+    ).toThrow();
+  });
+
+  it("tracks the admin schema, minus exactly the two removed keys", () => {
+    // Guards the derivation: a field added to directoryProfileFieldsSchema
+    // should reach owners too unless someone removes it on purpose.
+    const admin = Object.keys(directoryProfileFieldsSchema.shape).sort();
+    const owner = Object.keys(ownerEditableProfileFieldsSchema.shape).sort();
+    expect(admin.filter((k) => !owner.includes(k))).toEqual([
+      "chapterId",
+      "directoryOptIn",
+    ]);
+    expect(owner.filter((k) => !admin.includes(k))).toEqual([]);
   });
 });

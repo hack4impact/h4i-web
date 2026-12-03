@@ -68,13 +68,10 @@ function complete(stage = "design") {
 
 beforeAll(async () => {
   const url = new URL(process.env.DATABASE_URL!);
-  if (
-    !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
-    !/(_test|ticket4)/.test(url.pathname)
-  )
-    throw new Error(
-      "Use an isolated local DATABASE_URL whose database name contains _test or ticket4"
-    );
+  // Writes fixtures (cleaned up in afterAll by their own ids), so refuse
+  // anything but a local database.
+  if (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))
+    throw new Error("Project API tests need a local DATABASE_URL");
   fixtureSetupStarted = true;
   uploadDirectory = await mkdtemp(path.join(tmpdir(), "project-form-media-"));
   process.env.PROJECT_MEDIA_DIR = uploadDirectory;

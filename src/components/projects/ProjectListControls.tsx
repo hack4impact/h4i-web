@@ -103,6 +103,11 @@ export function ProjectListControls({
         aria-label="Search and filter projects"
         onSubmit={(event) => {
           event.preventDefault();
+          // Close the Filter/Sort panel so it doesn't stay over the results
+          // (and the "Clear filters" chip) after applying.
+          form.current
+            ?.querySelectorAll("details[open]")
+            .forEach((element) => element.removeAttribute("open"));
           apply();
         }}
         className="relative flex min-w-0 flex-wrap items-center justify-end gap-12"

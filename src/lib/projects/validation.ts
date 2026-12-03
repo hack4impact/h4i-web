@@ -15,13 +15,18 @@ const httpUrl = z.url().refine((value) => {
     return false;
   }
 }, "Use an HTTP or HTTPS URL");
+// Local paths must point at a file uploaded through the project media API.
+// Any other same-site path would be rendered as <img src> / <a href> for every
+// viewer, which could trigger app URLs (e.g. a sign-in link) on their behalf.
+const uploadedMediaPath =
+  /^\/api\/projects\/[\w-]+\/media\/[\da-f-]{36}\.(png|jpg|webp|gif|mp4|webm)$/;
 const mediaUrl = z
   .string()
   .max(2000)
   .refine((value) => {
-    if (/^\/(?!\/)[^\\\s]*$/.test(value)) return true;
+    if (uploadedMediaPath.test(value)) return true;
     return httpUrl.safeParse(value).success;
-  }, "Use a local asset path or HTTP(S) URL");
+  }, "Use an uploaded file or an HTTP(S) URL");
 const date = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD")

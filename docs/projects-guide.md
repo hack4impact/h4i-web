@@ -28,12 +28,12 @@ Choose the correct Chapter when creating a project. Use **Edit** on any detail p
 ## Local demo setup
 
 ```bash
-npx pnpm install
-npx pnpm db:up
-npx pnpm db:generate
-npx pnpm db:deploy
-npx pnpm db:seed
-npx pnpm dev
+pnpm install
+pnpm db:up
+pnpm db:generate
+pnpm db:deploy
+pnpm db:seed
+pnpm dev
 ```
 
 Open `http://localhost:3000/sign-in`. Local seed accounts use password `password`: `projectlead@hack4impact.org` (Cornell Project Lead), `lead.uiuc@hack4impact.org` (UIUC Chapter Lead), `admin@hack4impact.org`, and `member@hack4impact.org`. Seed commands are development fixtures, not production account provisioning.

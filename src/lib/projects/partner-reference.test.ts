@@ -35,4 +35,28 @@ describe("Partner Directory projection", () => {
       })
     ).toEqual({ id: "p", name: "Partner", photo: null });
   });
+  it("skips Notion-hosted files, whose signed URLs expire", () => {
+    expect(
+      partnerFromNotion({
+        id: "p",
+        properties: {
+          Name: { title: [{ plain_text: "Partner" }] },
+          Logo: {
+            files: [
+              {
+                file: {
+                  url: "https://prod-files-secure.s3.us-west-2.amazonaws.com/x.png?X-Amz-Expires=3600",
+                },
+              },
+            ],
+          },
+        },
+        icon: { external: { url: "https://example.org/icon.png" } },
+      })
+    ).toEqual({
+      id: "p",
+      name: "Partner",
+      photo: "https://example.org/icon.png",
+    });
+  });
 });

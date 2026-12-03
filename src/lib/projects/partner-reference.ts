@@ -27,11 +27,11 @@ export function partnerFromNotion(value: unknown): PartnerReference | null {
   if (!name) return null;
   function image(source: unknown): string | null {
     if (!source || typeof source !== "object") return null;
-    const item = source as {
-      external?: { url?: unknown };
-      file?: { url?: unknown };
-    };
-    const url = item.external?.url ?? item.file?.url;
+    // Only external links: Notion-hosted files come back as signed URLs that
+    // expire after about an hour, so a saved one would break on the published
+    // project. Leads can upload a partner photo instead.
+    const item = source as { external?: { url?: unknown } };
+    const url = item.external?.url;
     if (typeof url !== "string") return null;
     try {
       return ["https:", "http:"].includes(new URL(url).protocol) ? url : null;

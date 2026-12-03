@@ -84,6 +84,16 @@ describe("autosave format validation", () => {
       }).success
     ).toBe(true);
   });
+  it("accepts uploaded project media paths and HTTP(S) URLs as media", () => {
+    expect(
+      patchSchema.safeParse({
+        demoMedia: [
+          "/api/projects/p1/media/85c3e96d-4a14-4814-b599-ce0ae7643526.png",
+          "https://example.org/demo.mp4",
+        ],
+      }).success
+    ).toBe(true);
+  });
   it("creates a draft with only a name", () => {
     expect(createSchema.safeParse({ name: "New Project" }).success).toBe(true);
     expect(createSchema.safeParse({ name: " " }).success).toBe(false);
@@ -94,6 +104,9 @@ describe("autosave format validation", () => {
     { stage: "draft" },
     { resourceLinks: [{ type: "GitHub", url: "javascript:alert(1)" }] },
     { demoMedia: ["//evil.example/image.png"] },
+    { demoMedia: ["/api/auth/magic-link/verify?token=abc"] },
+    { demoMedia: ["/api/projects/p1/media/../../secret.png"] },
+    { nonprofitPartnerPhoto: "/logo.svg" },
     { isDraft: false },
     { createdBy: "other-user" },
     { lastUpdated: "2026-01-01" },

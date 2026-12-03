@@ -1,4 +1,4 @@
-import { chromium, type Browser, type Page } from "playwright";
+import { chromium, type Browser, type Page } from "@playwright/test";
 import { PrismaClient, type Prisma, type Role } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { it } from "vitest";
@@ -11,11 +11,8 @@ it("covers project browsing, mobile keyboard use and Lead/Admin publishing", asy
       "DATABASE_URL is required for the isolated browser fixtures"
     );
   const database = new URL(databaseUrl);
-  if (
-    !["localhost", "127.0.0.1", "[::1]"].includes(database.hostname) ||
-    !/(_test|ticket4)/.test(database.pathname)
-  )
-    throw new Error("Browser tests require an isolated local _test database");
+  if (!["localhost", "127.0.0.1", "[::1]"].includes(database.hostname))
+    throw new Error("Browser tests need a local DATABASE_URL");
   const db = new PrismaClient({
     adapter: new PrismaPg({ connectionString: databaseUrl }),
   });
@@ -239,7 +236,7 @@ it("covers project browsing, mobile keyboard use and Lead/Admin publishing", asy
         assert.ok(box && box.width >= 44 && box.height >= 44);
       }
       await p.screenshot({
-        path: `${process.env.TMPDIR || "/tmp"}/ticket8-${width}.png`,
+        path: `${process.env.TMPDIR || "/tmp"}/projects-browser-${width}.png`,
       });
     }
     await p.setViewportSize({ width: 390, height: 900 });
@@ -297,7 +294,7 @@ it("covers project browsing, mobile keyboard use and Lead/Admin publishing", asy
       "Editor mobile overflow"
     );
     await ap.screenshot({
-      path: `${process.env.TMPDIR || "/tmp"}/ticket8-editor-320.png`,
+      path: `${process.env.TMPDIR || "/tmp"}/projects-browser-editor-320.png`,
     });
     console.log(
       "PASS: 320/390/768/1280 layouts, control sizes, keyboard tab order, mobile admin entry and editor"

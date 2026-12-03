@@ -454,3 +454,99 @@ describe("withdrawListing with claims", () => {
     expect(listing.status).toBe("CLAIMED");
   });
 });
+
+describe("claims query", () => {
+  const CLAIMS = /* GraphQL */ `
+    query ($direction: ClaimDirection!, $status: ClaimStatus) {
+      claims(direction: $direction, status: $status) {
+        id
+        status
+        claimingChapter {
+          id
+        }
+        listing {
+          id
+          title
+          sourcingChapter {
+            id
+          }
+        }
+      }
+    }
+  `;
+
+  type ClaimRow = {
+    id: string;
+    status: string;
+    claimingChapter: { id: string };
+    listing: { id: string; title: string; sourcingChapter: { id: string } };
+  };
+
+  async function claims(
+    viewer: Viewer,
+    direction: "INCOMING" | "OUTGOING",
+    status?: string
+  ) {
+    const result = await run(CLAIMS, viewer, { direction, status });
+    expect(result.errors).toBeUndefined();
+    return (result.data as { claims: ClaimRow[] }).claims;
+  }
+
+  const ids = (rows: ClaimRow[]) => rows.map((row) => row.id);
+
+  it("shows a claim as incoming to the sourcing chapter and outgoing for the claimant", async () => {
+    const listingId = await newListing();
+    const claim = await request(UIUC_LEAD, listingId);
+
+    const incoming = await claims(LEAD, "INCOMING");
+    const row = incoming.find((c) => c.id === claim.id);
+    expect(row).toMatchObject({
+      status: "PENDING",
+      claimingChapter: { id: UIUC_LEAD.chapterId },
+      listing: {
+        id: listingId,
+        title: "Claim test listing",
+        sourcingChapter: { id: LEAD.chapterId },
+      },
+    });
+    for (const c of incoming) {
+      expect(c.listing.sourcingChapter.id).toBe(LEAD.chapterId);
+    }
+
+    expect(ids(await claims(UIUC_LEAD, "OUTGOING"))).toContain(claim.id);
+    expect(ids(await claims(UIUC_LEAD, "INCOMING"))).not.toContain(claim.id);
+    expect(ids(await claims(GT_LEAD, "INCOMING"))).not.toContain(claim.id);
+    expect(ids(await claims(GT_LEAD, "OUTGOING"))).not.toContain(claim.id);
+  });
+
+  it("filters by status", async () => {
+    const listingId = await newListing();
+    const claim = await request(UIUC_LEAD, listingId);
+    await run(APPROVE, LEAD, { id: claim.id });
+
+    expect(ids(await claims(LEAD, "INCOMING", "APPROVED"))).toContain(claim.id);
+    expect(ids(await claims(LEAD, "INCOMING", "PENDING"))).not.toContain(
+      claim.id
+    );
+  });
+
+  it("shows admins every incoming claim and no outgoing ones", async () => {
+    const listingId = await newListing();
+    const claim = await request(UIUC_LEAD, listingId);
+    expect(ids(await claims(ADMIN, "INCOMING"))).toContain(claim.id);
+    expect(await claims(ADMIN, "OUTGOING")).toEqual([]);
+  });
+
+  it("leaves out claims on withdrawn listings", async () => {
+    const listingId = await newListing();
+    const claim = await request(UIUC_LEAD, listingId);
+    await run(WITHDRAW_LISTING, LEAD, { id: listingId });
+    expect(ids(await claims(LEAD, "INCOMING"))).not.toContain(claim.id);
+    expect(ids(await claims(UIUC_LEAD, "OUTGOING"))).not.toContain(claim.id);
+  });
+
+  it("forbids members", async () => {
+    const result = await run(CLAIMS, VOLUNTEER, { direction: "INCOMING" });
+    expect(errorCode(result)).toBe("FORBIDDEN");
+  });
+});

@@ -12,8 +12,14 @@ import {
   Contact,
   ScrollText,
   ChevronDown,
+  Compass,
+  Inbox,
 } from "lucide-react";
-import { isDirectoryAdmin } from "@/lib/auth/roles";
+import {
+  CHAPTER_LEADERSHIP_ROLES,
+  hasRole,
+  isDirectoryAdmin,
+} from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 
 export type SidebarUser = {
@@ -97,11 +103,18 @@ type NavItemProps = {
   label: string;
   icon: React.ReactNode;
   count?: number;
+  // A sub-path with its own nav item, so this one isn't active there too.
+  excludes?: string;
 };
 
-function NavItem({ href, label, icon, count }: NavItemProps) {
+function NavItem({ href, label, icon, count, excludes }: NavItemProps) {
   const pathname = usePathname();
-  const isActive = pathname === href || pathname.startsWith(href + "/");
+  const isActive =
+    (pathname === href || pathname.startsWith(href + "/")) &&
+    !(
+      excludes &&
+      (pathname === excludes || pathname.startsWith(excludes + "/"))
+    );
 
   return (
     <Link
@@ -126,6 +139,7 @@ function NavItem({ href, label, icon, count }: NavItemProps) {
 
 export function Sidebar({ user }: { user: SidebarUser }) {
   const showDirectoryAudit = isDirectoryAdmin(user.role);
+  const showClaimRequests = hasRole(user.role, CHAPTER_LEADERSHIP_ROLES);
 
   return (
     <aside className="border-separator bg-panel flex h-full w-240 flex-none flex-col border-r">
@@ -169,6 +183,19 @@ export function Sidebar({ user }: { user: SidebarUser }) {
             label="Volunteers"
             icon={<Users size={15} strokeWidth={1.5} />}
           />
+          <NavItem
+            href="/exchange"
+            label="Project Exchange"
+            icon={<Compass size={15} strokeWidth={1.5} />}
+            excludes="/exchange/claims"
+          />
+          {showClaimRequests ? (
+            <NavItem
+              href="/exchange/claims"
+              label="Claim requests"
+              icon={<Inbox size={15} strokeWidth={1.5} />}
+            />
+          ) : null}
         </nav>
       </div>
     </aside>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" width="560" height="200" role="img" aria-label="Westside Neighbors network">
+  <rect width="560" height="200" fill="#ffffff"/>
+  <rect x="32" y="32" width="136" height="136" rx="30" fill="#2F7D6D"/>
+  <g transform="translate(58 58) scale(3.5)" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></g>
+  <text x="196" y="98" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="30" font-weight="700" fill="#2F7D6D">Westside Neighbors</text>
+  <rect x="198" y="114" width="44" height="4" rx="2" fill="#2F7D6D" opacity="0.35"/>
+  <text x="196" y="146" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" letter-spacing="3.2" fill="#233344">NETWORK</text>
+</svg>

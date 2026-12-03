@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" width="560" height="200" role="img" aria-label="Youth Futures bay area">
+  <rect width="560" height="200" fill="#ffffff"/>
+  <circle cx="100" cy="100" r="68" fill="#D08A12"/><circle cx="100" cy="100" r="60" fill="none" stroke="#FBF0D9" stroke-width="2" opacity="0.6"/>
+  <g transform="translate(58 58) scale(3.5)" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></g>
+  <text x="196" y="98" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="36" font-weight="700" fill="#D08A12">Youth Futures</text>
+  <rect x="198" y="114" width="44" height="4" rx="2" fill="#D08A12" opacity="0.35"/>
+  <text x="196" y="146" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" letter-spacing="3.2" fill="#233344">BAY AREA</text>
+</svg>

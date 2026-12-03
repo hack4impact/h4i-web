@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" width="560" height="200" role="img" aria-label="Harbor senior meals">
+  <rect width="560" height="200" fill="#ffffff"/>
+  <circle cx="100" cy="100" r="68" fill="#B5532E"/><circle cx="100" cy="100" r="60" fill="none" stroke="#F8E4DA" stroke-width="2" opacity="0.6"/>
+  <g transform="translate(58 58) scale(3.5)" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></g>
+  <text x="196" y="98" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="36" font-weight="700" fill="#B5532E">Harbor</text>
+  <rect x="198" y="114" width="44" height="4" rx="2" fill="#B5532E" opacity="0.35"/>
+  <text x="196" y="146" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" letter-spacing="3.2" fill="#233344">SENIOR MEALS</text>
+</svg>

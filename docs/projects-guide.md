@@ -10,7 +10,7 @@ Length is calculated from the saved start/end dates: up to 180 days, 181–365 d
 
 1. Choose **Add Project**. Your chapter is assigned automatically. Project and Chapter Leads can edit any project in their own chapter.
 2. Fill the six sections. Pick the stage; required markers change with it. Select actual Member Directory records and enter their project roles. If a person is missing, their directory profile must complete its visibility/approval workflow; typing an account email does not create a member record.
-3. Search the Nonprofit Partner field. Select a directory result, or use its name as free text when the directory is unavailable. Partner photo, end date and demo media are optional.
+3. Search the Nonprofit Partner field. Select a directory result, or use its name as free text when the directory is unavailable. Partner logo, end date, and photos and videos are optional.
 4. Wait for **Draft saved · Just now**. Autosave runs after 750 ms; **Save Draft** retries a temporary failure. Invalid URLs and incomplete dynamic rows need correction. Incomplete publish-required fields can still be saved.
 5. Use **Resume a draft** to return to an unpublished project. Its URL also resumes it directly. Drafts never appear on the dashboard, even for an Admin.
 6. Choose **Publish Changes**. Follow linked field errors to their sections, correct them, and retry. Success opens the detail page. Editing a live project keeps the current public version unchanged until republishing.

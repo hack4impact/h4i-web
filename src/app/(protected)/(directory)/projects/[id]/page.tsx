@@ -178,7 +178,7 @@ export default async function ProjectPage({
 
           {media.length > 0 && (
             <section className="space-y-14">
-              <XHeading>Demo Media</XHeading>
+              <XHeading>Photos &amp; Videos</XHeading>
               <div className="grid grid-cols-1 gap-16 md:grid-cols-2">
                 {media.map((src, index) => (
                   <DetailMedia
@@ -209,7 +209,7 @@ export default async function ProjectPage({
                         aria-hidden="true"
                         className="shrink-0"
                       />
-                      <span className="font-semibold">
+                      <span className="font-semibold whitespace-nowrap">
                         {link.type === "GoogleDrive"
                           ? "Google Drive"
                           : link.type}

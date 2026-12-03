@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" width="560" height="200" role="img" aria-label="Prairie Arts collective">
+  <rect width="560" height="200" fill="#ffffff"/>
+  <circle cx="100" cy="100" r="68" fill="#C23B6B"/><circle cx="100" cy="100" r="60" fill="none" stroke="#F9E0E9" stroke-width="2" opacity="0.6"/>
+  <g transform="translate(58 58) scale(3.5)" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></g>
+  <text x="196" y="98" font-family="Georgia, 'Times New Roman', serif" font-size="36" font-weight="700" fill="#C23B6B">Prairie Arts</text>
+  <rect x="198" y="114" width="44" height="4" rx="2" fill="#C23B6B" opacity="0.35"/>
+  <text x="196" y="146" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" letter-spacing="3.2" fill="#233344">COLLECTIVE</text>
+</svg>

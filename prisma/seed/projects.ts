@@ -717,6 +717,8 @@ async function seedPeople(db: SeedClient) {
   }
 }
 
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
 const date = (value: string) => new Date(`${value}T00:00:00Z`);
 
 export async function seedProjects(db: SeedClient) {
@@ -742,7 +744,8 @@ export async function seedProjects(db: SeedClient) {
       techStack: project.techStack,
       causeAreas: project.causeAreas,
       nonprofitPartnerName: project.partner,
-      nonprofitPartnerPhoto: null,
+      // Fictional logos generated for these partners, in public/partners/.
+      nonprofitPartnerPhoto: `/partners/${slug(project.partner)}.svg`,
       startDate: date(project.start),
       endDate: project.end ? date(project.end) : null,
       lastUpdated: project.lastUpdated ? date(project.lastUpdated) : null,

@@ -44,7 +44,7 @@ const labels: Record<string, string> = {
   teamMembers: "Team members",
   solutionDescription: "Solution",
   resourceLinks: "Resource links",
-  demoMedia: "Demo media",
+  demoMedia: "Photos and videos",
 };
 function fieldLabel(field: string) {
   const parts = field.split(".");
@@ -648,7 +648,7 @@ export function ProjectForm({
             </Field>
             <Field
               name="nonprofitPartnerPhoto"
-              label="Partner photo (optional)"
+              label="Partner logo or photo (optional)"
               error={errors.nonprofitPartnerPhoto}
             >
               <input
@@ -859,7 +859,7 @@ export function ProjectForm({
             </Field>
             <Field
               name="demoMedia"
-              label="Demo photos and videos"
+              label="Photos and videos"
               error={errors.demoMedia}
             >
               <input
@@ -889,7 +889,7 @@ export function ProjectForm({
                       src={url}
                       controls
                       preload="metadata"
-                      aria-label={`Demo video ${index + 1}`}
+                      aria-label={`Project video ${index + 1}`}
                       className="bg-panel h-100 w-160 object-contain"
                     />
                   ) : (
@@ -1069,7 +1069,7 @@ function MediaPreview({ src, index }: { src: string; index: number }) {
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
-      alt={index < 0 ? "Partner photo" : `Demo photo ${index + 1}`}
+      alt={index < 0 ? "Partner logo" : `Project photo ${index + 1}`}
       loading="lazy"
       className="bg-panel h-100 w-160 object-contain"
       onError={() => setFailed(true)}

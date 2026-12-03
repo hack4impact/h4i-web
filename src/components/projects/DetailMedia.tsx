@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Maximize2 } from "lucide-react";
 
 export function DetailImage({
   src,
@@ -28,9 +29,10 @@ export function DetailImage({
 }
 export function DetailMedia({ src, index }: { src: string; index: number }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const isVideo = /\.(mp4|webm)(?:[?#]|$)/i.test(src);
   return (
     <figure className="border-x-line bg-x-card overflow-hidden rounded-[7px] border">
-      {/\.(mp4|webm)(?:[?#]|$)/i.test(src) ? (
+      {isVideo ? (
         failedSrc === src ? (
           <p className="text-gray-3 p-20">
             Video unavailable. You can try opening the original below.
@@ -42,13 +44,13 @@ export function DetailMedia({ src, index }: { src: string; index: number }) {
             controls
             preload="metadata"
             className="bg-x-sky aspect-video w-full"
-            aria-label={`Demo video ${index + 1}`}
+            aria-label={`Project video ${index + 1}`}
           />
         )
       ) : (
         <DetailImage
           src={src}
-          alt={`Demo photo ${index + 1}`}
+          alt={`Project photo ${index + 1}`}
           className="bg-x-sky aspect-video w-full object-contain"
         />
       )}
@@ -57,9 +59,11 @@ export function DetailMedia({ src, index }: { src: string; index: number }) {
           href={src}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-x-navy underline-offset-2 hover:underline"
+          aria-label={`Open ${isVideo ? "video" : "photo"} ${index + 1} full size`}
+          className="text-x-navy inline-flex items-center gap-6 underline-offset-2 hover:underline"
         >
-          Open media {index + 1}
+          Open full size
+          <Maximize2 size={13} aria-hidden="true" />
         </a>
       </figcaption>
     </figure>

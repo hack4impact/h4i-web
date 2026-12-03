@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:int": "vitest run --config vitest.int.config.mts --passWithNoTests",
+    "test:e2e": "playwright test",
     "db:up": "docker compose up -d",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
@@ -37,7 +38,7 @@
     "graphql": "^16.13.1",
     "graphql-yoga": "^5.24.6",
     "lucide-react": "^1.61.0",
-    "next": "16.4.3",
+    "next": "16.4.6",
     "pg": "^8.23.1",
     "pnpm": "^12.15.0",
     "prisma": "^7.10.1",
@@ -52,6 +53,7 @@
     "*.{ts,tsx,js,jsx,json,css,md}": "prettier --write"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^26.6.5",
     "@types/pg": "^8.23.1",
@@ -59,7 +61,7 @@
     "@types/react-dom": "^19.3.0",
     "dotenv": "^18.0.9",
     "eslint": "^10.13.0",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.4.6",
     "eslint-config-prettier": "^10.1.8",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",

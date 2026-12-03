@@ -37,7 +37,7 @@ jobs:
       - run: pnpm build
 
   integration:
-    name: Migrations, seed, integration tests
+    name: Migrations, seed, integration and e2e tests
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -73,3 +73,12 @@ jobs:
       - run: pnpm prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
       - run: pnpm prisma db seed
       - run: pnpm test:int
+      # End-to-end tests start `pnpm dev` themselves (playwright.config.ts).
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7

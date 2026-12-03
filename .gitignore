@@ -58,3 +58,7 @@ AGENTS.md
 
 # private local project uploads
 /.data/
+
+# playwright
+/test-results/
+/playwright-report/

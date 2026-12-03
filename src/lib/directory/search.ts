@@ -19,7 +19,11 @@ export {
  * location, contactEmail, and skills / interests elements. `%` / `_` / `\` in
  * the user query are escaped so they match literally.
  *
- * Filters (chapterId, position, graduationYear, kind) combine with keyword via AND.
+ * Filters (chapterId, position, graduationYear, kind, major, location, skills,
+ * interests) combine with keyword via AND. major / location are substring
+ * ILIKE like the keyword; skills / interests are case-insensitive EXACT tag
+ * matches, and each tag is its own ANDed clause, so ?skills=react&skills=go
+ * returns only profiles carrying BOTH.
  *
  * Sort: `name` → displayName; `graduationYear` → graduationYear.
  * Tie-breakers (deterministic): kind ASC, then id with the same direction as
@@ -112,6 +116,35 @@ function filterSql(
   }
   if (params.graduationYear != null) {
     parts.push(Prisma.sql`${a}."graduationYear" = ${params.graduationYear}`);
+  }
+  if (params.major) {
+    parts.push(
+      Prisma.sql`${a}."major" ILIKE ${ilikeContainsPattern(params.major)} ${ILIKE_ESCAPE}`
+    );
+  }
+  if (params.location) {
+    parts.push(
+      Prisma.sql`${a}."location" ILIKE ${ilikeContainsPattern(params.location)} ${ILIKE_ESCAPE}`
+    );
+  }
+  // One EXISTS per tag, ANDed by the reduce below — "has every one of these",
+  // not "has any". lower() on both sides rather than ILIKE: a tag is matched
+  // whole, so "Go" must not match "Google Cloud".
+  for (const skill of params.skills ?? []) {
+    parts.push(
+      Prisma.sql`EXISTS (
+        SELECT 1 FROM unnest(${a}."skills") AS skill
+        WHERE lower(skill) = lower(${skill})
+      )`
+    );
+  }
+  for (const interest of params.interests ?? []) {
+    parts.push(
+      Prisma.sql`EXISTS (
+        SELECT 1 FROM unnest(${a}."interests") AS interest
+        WHERE lower(interest) = lower(${interest})
+      )`
+    );
   }
   if (params.q) {
     parts.push(keywordSql(alias, params.q));

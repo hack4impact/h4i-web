@@ -3,6 +3,7 @@ import {
   DIRECTORY_SEARCH_DEFAULT_PAGE_SIZE,
   DIRECTORY_SEARCH_MAX_PAGE,
   DIRECTORY_SEARCH_MAX_PAGE_SIZE,
+  DIRECTORY_SEARCH_MAX_TAGS,
   parseDirectorySearchParams,
   serializeDirectorySearchParams,
 } from "./directory-search";
@@ -14,6 +15,10 @@ describe("parseDirectorySearchParams", () => {
       chapterId: undefined,
       position: undefined,
       graduationYear: undefined,
+      major: undefined,
+      location: undefined,
+      skills: undefined,
+      interests: undefined,
       kind: "all",
       sort: "name",
       order: "asc",
@@ -72,13 +77,14 @@ describe("parseDirectorySearchParams", () => {
     ).toBeUndefined();
   });
 
-  it("uses the first value when a parameter is repeated", () => {
+  it("uses the first value when a SCALAR parameter is repeated", () => {
     expect(
       parseDirectorySearchParams({ kind: ["member", "alumni"] }).kind
     ).toBe("member");
     expect(parseDirectorySearchParams({ q: ["alpha", "beta"] }).q).toBe(
       "alpha"
     );
+    // skills / interests are the documented exception — see the list tests.
   });
 
   it("clamps pagination: invalid → defaults, excessive page/pageSize → max", () => {
@@ -162,5 +168,111 @@ describe("serializeDirectorySearchParams", () => {
     expect(qs).toContain("kind=member");
     expect(qs).toContain("chapterId=");
     expect(qs).not.toContain("page=");
+  });
+});
+
+describe("text filters (major, location)", () => {
+  it("trims and drops empty values", () => {
+    expect(parseDirectorySearchParams({ major: "  Info Sci  " }).major).toBe(
+      "Info Sci"
+    );
+    expect(parseDirectorySearchParams({ major: "   " }).major).toBeUndefined();
+    expect(
+      parseDirectorySearchParams({ location: "" }).location
+    ).toBeUndefined();
+  });
+
+  it("caps length like the keyword filter", () => {
+    const long = "x".repeat(500);
+    expect(parseDirectorySearchParams({ major: long }).major).toHaveLength(120);
+    expect(
+      parseDirectorySearchParams({ location: long }).location
+    ).toHaveLength(120);
+  });
+});
+
+describe("list filters (skills, interests)", () => {
+  it("read every repeated value instead of only the first", () => {
+    expect(
+      parseDirectorySearchParams({ skills: ["React", "Go"] }).skills
+    ).toEqual(["React", "Go"]);
+  });
+
+  it("accept the comma-separated spelling a GET form submits", () => {
+    expect(parseDirectorySearchParams({ skills: "React, Go" }).skills).toEqual([
+      "React",
+      "Go",
+    ]);
+    // Mixed spellings in one URL still normalize to one list.
+    expect(
+      parseDirectorySearchParams({ interests: ["a,b", "c"] }).interests
+    ).toEqual(["a", "b", "c"]);
+  });
+
+  it("dedupe case-insensitively, keeping first-seen casing", () => {
+    expect(
+      parseDirectorySearchParams({ skills: ["React", "react", " REACT "] })
+        .skills
+    ).toEqual(["React"]);
+  });
+
+  it("drop empties and undefined rather than filtering on nothing", () => {
+    expect(
+      parseDirectorySearchParams({ skills: ["", "  "] }).skills
+    ).toBeUndefined();
+    expect(parseDirectorySearchParams({}).skills).toBeUndefined();
+    expect(parseDirectorySearchParams({ skills: "," }).skills).toBeUndefined();
+  });
+
+  it("cap the number of tags, since each one is its own ANDed subquery", () => {
+    const many = Array.from({ length: 50 }, (_, i) => `tag${i}`);
+    expect(parseDirectorySearchParams({ skills: many }).skills).toHaveLength(
+      DIRECTORY_SEARCH_MAX_TAGS
+    );
+  });
+
+  it("read repeated keys from URLSearchParams too", () => {
+    const sp = new URLSearchParams("skills=React&skills=Go&interests=Civic");
+    const parsed = parseDirectorySearchParams(sp);
+    expect(parsed.skills).toEqual(["React", "Go"]);
+    expect(parsed.interests).toEqual(["Civic"]);
+  });
+});
+
+describe("serializing the new filters", () => {
+  it("round-trips every tag, so paging does not silently drop filters", () => {
+    const params = parseDirectorySearchParams({
+      skills: ["React", "Go"],
+      interests: "Civic tech",
+      major: "Information",
+      location: "Ithaca",
+    });
+
+    const qs = serializeDirectorySearchParams({ ...params, page: 3 });
+    expect(qs).toContain("skills=React");
+    expect(qs).toContain("skills=Go");
+    expect(qs).toContain("page=3");
+
+    // The actual guarantee: what comes back out equals what went in.
+    const reparsed = parseDirectorySearchParams(new URLSearchParams(qs));
+    expect(reparsed.skills).toEqual(["React", "Go"]);
+    expect(reparsed.interests).toEqual(["Civic tech"]);
+    expect(reparsed.major).toBe("Information");
+    expect(reparsed.location).toBe("Ithaca");
+    expect(reparsed.page).toBe(3);
+  });
+
+  it("omits the list filters entirely when unset", () => {
+    const qs = serializeDirectorySearchParams({
+      kind: "all",
+      sort: "name",
+      order: "asc",
+      page: 1,
+      pageSize: DIRECTORY_SEARCH_DEFAULT_PAGE_SIZE,
+    });
+    expect(qs).not.toContain("skills");
+    expect(qs).not.toContain("interests");
+    expect(qs).not.toContain("major");
+    expect(qs).not.toContain("location");
   });
 });

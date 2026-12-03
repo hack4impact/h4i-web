@@ -55,7 +55,7 @@ export function DirectorySearchControls({
             name="q"
             type="search"
             defaultValue={params.q ?? ""}
-            placeholder="Name, bio, skills, interests…"
+            placeholder="Name, bio, major, location…"
             maxLength={120}
             className="border-separator bg-panel rounded-4 h-32 border px-10 text-lg"
           />
@@ -101,6 +101,59 @@ export function DirectorySearchControls({
             inputMode="numeric"
             defaultValue={params.graduationYear ?? ""}
             placeholder="e.g. 2026"
+            className="border-separator bg-panel rounded-4 h-32 border px-10 text-lg"
+          />
+        </label>
+
+        <label className="flex w-160 flex-col gap-4">
+          <span className="text-gray-3 text-sm">Major</span>
+          <input
+            name="major"
+            type="search"
+            defaultValue={params.major ?? ""}
+            placeholder="e.g. Information"
+            maxLength={120}
+            className="border-separator bg-panel rounded-4 h-32 border px-10 text-lg"
+          />
+        </label>
+
+        <label className="flex w-160 flex-col gap-4">
+          <span className="text-gray-3 text-sm">Location</span>
+          <input
+            name="location"
+            type="search"
+            defaultValue={params.location ?? ""}
+            placeholder="e.g. Ithaca"
+            maxLength={120}
+            className="border-separator bg-panel rounded-4 h-32 border px-10 text-lg"
+          />
+        </label>
+
+        {/*
+          Comma-separated rather than a tag widget: this is a plain GET form, and
+          a native input cannot submit a repeated key. The parser accepts both
+          spellings, so a pasted ?skills=a&skills=b URL still works.
+        */}
+        <label className="flex w-180 flex-col gap-4">
+          <span className="text-gray-3 text-sm">Skills (all of)</span>
+          <input
+            name="skills"
+            type="search"
+            defaultValue={(params.skills ?? []).join(", ")}
+            placeholder="e.g. React, Go"
+            maxLength={120}
+            className="border-separator bg-panel rounded-4 h-32 border px-10 text-lg"
+          />
+        </label>
+
+        <label className="flex w-180 flex-col gap-4">
+          <span className="text-gray-3 text-sm">Interests (all of)</span>
+          <input
+            name="interests"
+            type="search"
+            defaultValue={(params.interests ?? []).join(", ")}
+            placeholder="e.g. Civic tech"
+            maxLength={120}
             className="border-separator bg-panel rounded-4 h-32 border px-10 text-lg"
           />
         </label>

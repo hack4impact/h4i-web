@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ProjectStage } from "@prisma/client";
 import { Chip } from "@/components/exchange/ExchangeShell";
-import { Pill, type PillTone } from "@/components/exchange/StatusBadge";
 import { DetailImage } from "@/components/projects/DetailMedia";
 
 export const STAGE_LABELS: Record<ProjectStage, string> = {
@@ -10,17 +9,6 @@ export const STAGE_LABELS: Record<ProjectStage, string> = {
   launched: "Launched",
   maintenance: "Maintenance",
 };
-
-const STAGE_TONES: Record<ProjectStage, PillTone> = {
-  design: "orange",
-  development: "blue",
-  launched: "green",
-  maintenance: "grey",
-};
-
-export function StagePill({ stage }: { stage: ProjectStage }) {
-  return <Pill label={STAGE_LABELS[stage]} tone={STAGE_TONES[stage]} />;
-}
 
 // Shown when a project has no photo: its initials on the sky-blue panel, in
 // the display serif.
@@ -42,17 +30,37 @@ export function ProjectMonogram({ name }: { name: string }) {
   );
 }
 
-const MAX_TAGS = 3;
+// The stage as the SP26 design shows it: a coloured dot and the label, in a
+// small pill beside the title.
+const STAGE_DOTS: Record<ProjectStage, string> = {
+  design: "bg-(--color-x-blue)",
+  development: "bg-(--color-x-orange-fg)",
+  launched: "bg-(--color-x-cat-fg)",
+  maintenance: "bg-(--color-x-green-fg)",
+};
 
-// A past or current chapter project in the archive grid. Same materials as the
-// Exchange card (7px radius, #B8C7D8 border, inset image, chips), but laid out
-// as a portfolio entry: the whole card opens the project, and it lifts on
-// hover instead of sliding to a description.
+export function StageDot({ stage }: { stage: ProjectStage }) {
+  return (
+    <span className="bg-x-card text-x-ink inline-flex h-23 shrink-0 items-center gap-6 rounded-[7px] px-8 text-[12px]">
+      <span
+        aria-hidden="true"
+        className={`h-7 w-7 rounded-full ${STAGE_DOTS[stage]}`}
+      />
+      {STAGE_LABELS[stage]}
+    </span>
+  );
+}
+
+const MAX_TAGS = 4;
+
+// A project in the archive grid, laid out like the SP26 "Project Directory"
+// design (large image on top, a pale panel with the title, stage, one meta
+// line and tags) in the Exchange's fonts, colours and radii. The whole card
+// opens the project.
 export function ArchiveProjectCard({
   project,
   chapterName,
   thumbnail,
-  canEdit,
 }: {
   project: {
     id: string;
@@ -65,69 +73,58 @@ export function ArchiveProjectCard({
   };
   chapterName?: string;
   thumbnail: string | null;
-  canEdit: boolean;
 }) {
   const name = project.name || "Untitled project";
   const href = `/projects/${encodeURIComponent(project.id)}`;
   const year = project.startDate
     ? new Date(project.startDate).getUTCFullYear()
     : null;
+  const meta = [chapterName, year, project.nonprofitPartnerName].filter(
+    Boolean
+  );
   const tags = [
     ...project.techStack.map((tag) => ({ tag, tone: "skill" as const })),
     ...project.causeAreas.map((tag) => ({ tag, tone: "category" as const })),
   ];
   return (
-    <li className="group border-x-line bg-x-card relative flex min-w-0 flex-col rounded-[7px] border p-11 transition-[box-shadow,border-color] duration-200 focus-within:border-(--color-x-blue) hover:border-(--color-x-blue) hover:shadow-[0_6px_18px_rgba(35,74,118,0.12)]">
-      <div className="border-x-image-line relative h-140 overflow-hidden rounded-[4px] border">
+    <li className="group border-x-line bg-x-card relative flex min-w-0 flex-col overflow-hidden rounded-[7px] border transition-[box-shadow,border-color] duration-200 focus-within:border-(--color-x-blue) hover:border-(--color-x-blue) hover:shadow-[0_6px_18px_rgba(35,74,118,0.12)]">
+      <div className="bg-x-sky relative h-200 overflow-hidden">
         {thumbnail ? (
           <DetailImage
             src={thumbnail}
             alt=""
-            className="bg-x-sky h-full w-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none"
             fallback=""
           />
         ) : (
           <ProjectMonogram name={name} />
         )}
-        <span className="absolute top-8 left-8">
-          <StagePill stage={project.stage} />
-        </span>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col px-2 pt-12">
-        <h3 className="text-x-navy text-[18px] leading-[22px] font-[700] break-words">
-          <Link
-            href={href}
-            className="outline-none after:absolute after:inset-0 after:rounded-[7px] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-(--color-focus)"
-          >
-            {name}
-          </Link>
-        </h3>
-        <p className="text-x-ink mt-6 text-[12px] leading-[15px]">
-          {[chapterName, year ?? "Year not set"].filter(Boolean).join(" · ")}
-        </p>
-        <p className="text-x-ink/75 mt-2 text-[12px] leading-[15px]">
-          {project.nonprofitPartnerName || "Partner not listed"}
-        </p>
-        <div className="mt-auto flex items-end justify-between gap-8 pt-14">
-          <div className="flex min-w-0 flex-wrap gap-6">
-            {tags.slice(0, MAX_TAGS).map(({ tag, tone }, index) => (
-              <Chip key={`${tag}-${index}`} tone={tone}>
-                {tag}
-              </Chip>
-            ))}
-            {tags.length > MAX_TAGS && (
-              <span className="text-x-ink/70 self-center text-[12px]">
-                +{tags.length - MAX_TAGS}
-              </span>
-            )}
-          </div>
-          {canEdit && (
+      <div className="bg-x-panel border-x-line flex min-w-0 flex-1 flex-col border-t px-16 pt-14 pb-16">
+        <div className="flex items-start justify-between gap-12">
+          <h3 className="text-x-navy min-w-0 text-[19px] leading-[24px] font-[700] break-words">
             <Link
-              href={`${href}/edit`}
-              className="btn btn-x btn-x-outline relative z-10 h-28 shrink-0 px-10 text-[13px]"
+              href={href}
+              className="outline-none after:absolute after:inset-0 after:rounded-[7px] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-(--color-focus)"
             >
-              Edit
+              {name}
             </Link>
+          </h3>
+          <StageDot stage={project.stage} />
+        </div>
+        <p className="text-x-ink mt-6 text-[12px] leading-[16px]">
+          {meta.length ? meta.join(" · ") : "Year not set"}
+        </p>
+        <div className="mt-12 flex min-w-0 flex-wrap gap-6">
+          {tags.slice(0, MAX_TAGS).map(({ tag, tone }, index) => (
+            <Chip key={`${tag}-${index}`} tone={tone}>
+              {tag}
+            </Chip>
+          ))}
+          {tags.length > MAX_TAGS && (
+            <span className="text-x-ink/70 self-center text-[12px]">
+              +{tags.length - MAX_TAGS}
+            </span>
           )}
         </div>
       </div>

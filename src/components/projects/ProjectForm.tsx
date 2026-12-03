@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode, type MouseEvent } from "react";
+import { ChevronRight, ImagePlus, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { DeleteProject } from "./DeleteProject";
 import { useRouter } from "next/navigation";
@@ -64,19 +65,25 @@ function Field({
   label,
   required,
   error,
+  hint,
+  hideLabel = false,
   children,
 }: {
   name: string;
   label: string;
   required?: boolean;
   error?: string;
+  hint?: ReactNode;
+  hideLabel?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <label
         htmlFor={fieldId(name)}
-        className="text-x-ink block text-[13px] font-semibold"
+        className={
+          hideLabel ? "sr-only" : "text-x-ink block text-[13px] font-semibold"
+        }
       >
         {label}
         {required && (
@@ -86,51 +93,108 @@ function Field({
         )}
       </label>
       {children}
+      {hint && !error && <p className="text-x-ink/70 text-[12px]">{hint}</p>}
       {error && (
-        <p id={`${fieldId(name)}-error`} className="text-red">
+        <p id={`${fieldId(name)}-error`} className="text-red text-[13px]">
           {error}
         </p>
       )}
     </div>
   );
 }
+// A form section from the SP26 design: no box, just a heading, a one-line
+// description and the fields. A section with errors gets a red rule.
 function Section({
   id,
   title,
+  description,
   children,
   errors = {},
 }: {
   id: string;
   title: string;
+  description: string;
   errors?: Record<string, string>;
   children: ReactNode;
 }) {
+  const invalid = Object.keys(errors).some(
+    (field) => errorSection(field) === Number(id.slice(-1))
+  );
   return (
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`bg-x-card scroll-mt-16 space-y-20 rounded-[7px] border p-20 sm:p-24 ${Object.keys(errors).some((field) => errorSection(field) === Number(id.slice(-1))) ? "border-red" : "border-x-line"}`}
+      className={`scroll-mt-16 space-y-20 pt-8 ${invalid ? "border-red border-l-2 pl-16" : ""}`}
     >
-      <h2
-        id={`${id}-title`}
-        className="text-x-navy text-[21px] leading-[25px] font-[700] tracking-[-0.41px]"
-      >
-        {title}
-      </h2>
+      <div>
+        <h2
+          id={`${id}-title`}
+          className="text-x-navy text-[24px] leading-[30px] font-[700] tracking-[-0.41px]"
+        >
+          {title}
+        </h2>
+        <p className="text-x-ink/75 mt-4 text-[13px]">{description}</p>
+      </div>
       {children}
     </section>
   );
 }
+
+// "Add files here" drop area wrapping a native file input.
+function DropZone({
+  id,
+  label,
+  accept,
+  multiple = false,
+  onFiles,
+}: {
+  id: string;
+  label: string;
+  accept: string;
+  multiple?: boolean;
+  onFiles: (files: FileList | null) => void;
+}) {
+  return (
+    <label
+      htmlFor={id}
+      className="border-x-line bg-x-panel text-x-ink hover:border-x-ink has-[:focus-visible]:outline-focus flex min-h-120 cursor-pointer flex-col items-center justify-center gap-6 rounded-[7px] border border-dashed px-16 py-20 text-center text-[13px] has-[:focus-visible]:outline-2"
+    >
+      <ImagePlus size={26} aria-hidden="true" className="text-x-navy" />
+      <span className="font-semibold">Add files here</span>
+      <span className="text-x-ink/70 text-[12px]">{label}</span>
+      <input
+        id={id}
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        className="sr-only"
+        onChange={(event) => {
+          onFiles(event.target.files);
+          event.target.value = "";
+        }}
+      />
+    </label>
+  );
+}
+
+const iconButton =
+  "text-x-ink hover:text-red focus-visible:outline-focus flex h-36 w-36 shrink-0 items-center justify-center rounded-[7px] focus-visible:outline-2";
+const addRowButton =
+  "btn btn-x btn-x-outline h-41 w-full gap-6 disabled:opacity-60";
 function Tags({
   name,
   value,
   onChange,
   disabled,
+  tone,
+  placeholder,
 }: {
   name: string;
   value: string[];
   onChange: (tags: string[]) => void;
   disabled: boolean;
+  tone: "skill" | "category";
+  placeholder: string;
 }) {
   const [text, setText] = useState("");
   function commit() {
@@ -147,27 +211,26 @@ function Tags({
     setText("");
   }
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap gap-6">
-        {value.map((tag) => (
-          <button
-            key={tag}
-            type="button"
-            className="bg-x-sky text-x-skill-fg rounded-[7px] px-8 py-4 text-[12px] font-semibold"
-            aria-label={`Remove ${tag}`}
-            disabled={disabled}
-            onClick={() => onChange(value.filter((item) => item !== tag))}
-          >
-            {tag} ×
-          </button>
-        ))}
-      </div>
+    <div className="border-x-line bg-x-card focus-within:outline-focus flex min-h-36 flex-wrap items-center gap-6 rounded-[7px] border px-6 py-4 focus-within:outline-2">
+      {value.map((tag) => (
+        <button
+          key={tag}
+          type="button"
+          className={`inline-flex h-23 items-center gap-4 rounded-[7px] px-8 text-[12px] font-semibold ${tone === "skill" ? "bg-x-sky text-x-skill-fg" : "bg-x-cat-bg text-x-cat-fg"}`}
+          aria-label={`Remove ${tag}`}
+          disabled={disabled}
+          onClick={() => onChange(value.filter((item) => item !== tag))}
+        >
+          <span aria-hidden="true">×</span>
+          {tag}
+        </button>
+      ))}
       <input
         id={fieldId(name)}
-        className={control}
+        className="text-x-ink placeholder:text-x-ink/50 h-26 min-w-120 flex-1 border-0 bg-transparent px-4 text-[14px] outline-none"
         value={text}
         maxLength={100}
-        placeholder="Type a tag and press Enter or comma"
+        placeholder={placeholder}
         onChange={(event) => setText(event.target.value)}
         onBlur={() => {
           if (text.trim()) commit();
@@ -383,14 +446,6 @@ export function ProjectForm({
       setBusy(false);
     }
   }
-  const sections = [
-    "Basics",
-    "Nonprofit & Timeline",
-    "Project Goal",
-    "Team Members",
-    "Solution",
-    "Resource Links",
-  ];
   if (!chapters.length)
     return (
       <ExchangePage className="space-y-16">
@@ -411,75 +466,76 @@ export function ProjectForm({
       </ExchangePage>
     );
   return (
-    <ExchangePage className="max-w-[1100px]">
+    <ExchangePage className="max-w-[1100px] pb-0">
       <form
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
           void save(false);
         }}
-        className="space-y-24"
+        className="space-y-32"
       >
-        <header className="flex flex-wrap items-end justify-between gap-16">
-          <div>
-            <Link
-              href="/projects"
-              onClick={(event) => void leave(event)}
-              className="text-x-ink hover:text-x-navy text-[13px]"
+        <header className="space-y-24">
+          <div className="flex flex-wrap items-center justify-between gap-12 text-[13px]">
+            <nav aria-label="Breadcrumb">
+              <ol className="text-x-ink flex flex-wrap items-center gap-6">
+                <li>
+                  <Link
+                    href="/projects"
+                    onClick={(event) => void leave(event)}
+                    className="hover:text-x-navy"
+                  >
+                    Project Directory
+                  </Link>
+                </li>
+                {projectId && value.name.trim() && (
+                  <>
+                    <ChevronRight size={14} aria-hidden="true" />
+                    <li className="max-w-[24ch] truncate">{value.name}</li>
+                  </>
+                )}
+                <ChevronRight size={14} aria-hidden="true" />
+                <li aria-current="page" className="text-x-navy font-semibold">
+                  {initialId ? "Edit" : "New project"}
+                </li>
+              </ol>
+            </nav>
+            <p
+              role="status"
+              aria-live="polite"
+              className="text-x-ink/80 flex items-center gap-6"
             >
-              ← Back to projects
-            </Link>
-            <h1 className="font-display text-x-navy mt-16 text-[40px] leading-[1.1] font-[700] italic md:text-[48px]">
-              {projectId ? "Edit Project" : "Add Project"}
-            </h1>
-            <p className="text-x-ink mt-8 text-[14px]">
-              {isDraft ? "Draft" : "Published project"} · Fields marked * are
-              required to publish. Partial drafts can be saved.
+              {!message && !draft.error && /saved/i.test(draft.status) && (
+                <span
+                  aria-hidden="true"
+                  className="h-7 w-7 rounded-full bg-(--color-x-green-fg)"
+                />
+              )}
+              {message ||
+                (draft.error && !draft.blocked
+                  ? `${draft.status}: ${draft.error.message}`
+                  : draft.status)}
             </p>
           </div>
-          <div className="flex flex-wrap gap-8">
-            {canDelete && projectId && (
-              <DeleteProject
-                id={projectId}
-                name={value.name}
-                disabled={busy || draft.blocked || accessLost}
-                beforeDelete={draft.waitForSaves}
-                onOpenChange={(open) => {
-                  if (open) draft.suspend();
-                  else draft.resume();
-                  setDeleteOpen(open);
-                }}
-              />
-            )}
-            <Button
-              type="submit"
-              variant="x"
-              className="h-41 px-16"
-              disabled={locked}
-            >
-              Save Draft
-            </Button>
-            <Button
-              type="button"
-              variant="brand"
-              className="h-41 px-16"
-              disabled={locked}
-              onClick={() => void save(true)}
-            >
-              Publish Changes
-            </Button>
+          <div>
+            <h1 className="font-display text-x-navy text-[40px] leading-[1.1] font-[700] italic md:text-[48px]">
+              {initialId ? "Edit Project Details" : "Add a Project"}
+            </h1>
+            <p className="text-x-ink mt-10 max-w-[62ch] text-[14px] leading-[20px]">
+              Fill in what you can. Fields adapt to the project&apos;s stage,
+              and you can save a draft and come back later.
+              {!isDraft &&
+                " This project is published; changes stay private until you publish them."}
+            </p>
           </div>
         </header>
-        <p role="status" aria-live="polite" className="text-gray-2 min-h-16">
-          {message ||
-            (draft.error && !draft.blocked
-              ? `${draft.status}: ${draft.error.message}`
-              : draft.status)}
-        </p>
         {Object.keys(errors).length > 0 && (
-          <div role="alert" className="border-red rounded-6 border p-16">
-            <p className="mb-8">Please review these fields:</p>
-            <ul className="list-inside list-disc">
+          <div
+            role="alert"
+            className="border-red bg-x-card rounded-[7px] border p-16 text-[14px]"
+          >
+            <p className="mb-8 font-semibold">Please review these fields:</p>
+            <ul className="list-inside list-disc space-y-2">
               {Object.entries(errors).map(([key, error]) => (
                 <li key={key}>
                   <a
@@ -493,22 +549,13 @@ export function ProjectForm({
             </ul>
           </div>
         )}
-        <nav
-          aria-label="Form sections"
-          className="flex flex-wrap gap-x-16 gap-y-8"
-        >
-          {sections.map((section, index) => (
-            <a
-              key={section}
-              href={`#project-section-${index}`}
-              className="text-gray-2 underline"
-            >
-              {section}
-            </a>
-          ))}
-        </nav>
-        <fieldset disabled={locked} className="min-w-0 space-y-24">
-          <Section errors={errors} id="project-section-0" title="1. Basics">
+        <fieldset disabled={locked} className="min-w-0 space-y-48">
+          <Section
+            errors={errors}
+            id="project-section-0"
+            title="Basics"
+            description="The headline information shown on the project card and at the top of the detail page."
+          >
             <div className="grid grid-cols-1 gap-20 sm:grid-cols-2">
               <Field
                 name="name"
@@ -549,23 +596,36 @@ export function ProjectForm({
             </div>
             <fieldset className="space-y-8">
               <legend className="text-x-ink mb-8 text-[13px] font-semibold">
-                Project stage
+                Stage
+                <span className="text-red ml-4" aria-hidden="true">
+                  *
+                </span>
               </legend>
-              <ol className="grid grid-cols-2 gap-8 sm:grid-cols-4">
-                {stages.map((stage, index) => (
-                  <li key={stage}>
-                    <button
-                      type="button"
-                      aria-pressed={value.stage === stage}
-                      className={`rounded-4 focus-visible:outline-focus w-full border px-12 py-10 text-left focus-visible:outline-2 ${value.stage === stage ? "bg-x-sky border-(--color-x-blue)" : "border-x-line bg-x-card"}`}
-                      onClick={() => update("stage", stage)}
-                    >
-                      <span className="text-gray-3 mr-8">{index + 1}</span>
-                      {stageLabels[stage]}
-                    </button>
-                  </li>
-                ))}
+              <ol className="bg-x-panel border-x-line grid grid-cols-2 gap-4 rounded-[7px] border p-4 sm:grid-cols-4">
+                {stages.map((stage) => {
+                  const active = value.stage === stage;
+                  return (
+                    <li key={stage}>
+                      <button
+                        type="button"
+                        aria-pressed={active}
+                        className={`focus-visible:outline-focus flex w-full flex-col items-center gap-4 rounded-[5px] px-12 py-8 text-[13px] focus-visible:outline-2 ${active ? "bg-x-card text-x-navy font-semibold shadow-[0_1px_3px_rgba(35,51,68,0.15)]" : "text-x-ink/75 hover:text-x-navy"}`}
+                        onClick={() => update("stage", stage)}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`h-7 w-7 rounded-full ${active ? "bg-(--color-x-blue)" : "bg-x-ink/40"}`}
+                        />
+                        {stageLabels[stage]}
+                      </button>
+                    </li>
+                  );
+                })}
               </ol>
+              <p className="text-x-ink/70 text-[12px]">
+                Stage decides which sections below are required. You can change
+                it as the project moves along.
+              </p>
             </fieldset>
             <Field
               name="tagline"
@@ -582,7 +642,7 @@ export function ProjectForm({
               />
               <p
                 id="project-tagline-counter"
-                className="text-gray-3 text-right"
+                className="text-x-ink/70 text-right text-[12px]"
               >
                 {value.tagline?.length || 0}/180 characters
               </p>
@@ -592,11 +652,14 @@ export function ProjectForm({
                 name="techStack"
                 label="Tech stack"
                 error={errors.techStack}
+                hint="Frameworks, languages, services. Press Enter to add."
               >
                 <Tags
                   name="techStack"
                   value={value.techStack}
                   disabled={locked}
+                  tone="skill"
+                  placeholder="Add tech…"
                   onChange={(tags) => update("techStack", tags)}
                 />
               </Field>
@@ -604,11 +667,14 @@ export function ProjectForm({
                 name="causeAreas"
                 label="Cause areas"
                 error={errors.causeAreas}
+                hint="Issue areas the nonprofit serves."
               >
                 <Tags
                   name="causeAreas"
                   value={value.causeAreas}
                   disabled={locked}
+                  tone="category"
+                  placeholder="Add cause…"
                   onChange={(tags) => update("causeAreas", tags)}
                 />
               </Field>
@@ -617,7 +683,8 @@ export function ProjectForm({
           <Section
             errors={errors}
             id="project-section-1"
-            title="2. Nonprofit & Timeline"
+            title="Nonprofit & Timeline"
+            description="Who the project was for and when it ran."
           >
             <Field
               name="nonprofitPartnerName"
@@ -648,29 +715,28 @@ export function ProjectForm({
             </Field>
             <Field
               name="nonprofitPartnerPhoto"
-              label="Partner logo or photo (optional)"
+              label="Nonprofit partner logo or photo (optional)"
               error={errors.nonprofitPartnerPhoto}
             >
-              <input
-                id={fieldId("nonprofitPartnerPhoto")}
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
-                className={control}
-                onChange={(event) => {
-                  void upload(event.target.files, "partner-photo");
-                  event.target.value = "";
-                }}
-              />
-              {value.nonprofitPartnerPhoto && (
-                <div className="mt-8 flex items-center gap-12">
+              {value.nonprofitPartnerPhoto ? (
+                <div className="border-x-line bg-x-card flex flex-wrap items-center gap-12 rounded-[7px] border p-12">
                   <MediaPreview src={value.nonprofitPartnerPhoto} index={-1} />
                   <Button
                     type="button"
+                    variant="x-outline"
+                    className="h-36 px-12"
                     onClick={() => update("nonprofitPartnerPhoto", null)}
                   >
                     Remove partner photo
                   </Button>
                 </div>
+              ) : (
+                <DropZone
+                  id={fieldId("nonprofitPartnerPhoto")}
+                  label="PNG, JPEG, WebP or GIF"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  onFiles={(files) => void upload(files, "partner-photo")}
+                />
               )}
             </Field>
             <div className="grid grid-cols-1 gap-20 sm:grid-cols-2">
@@ -695,14 +761,17 @@ export function ProjectForm({
                   value={value.endDate || ""}
                   onChange={(event) => update("endDate", event.target.value)}
                 />
-                <p className="text-gray-3">Leave blank if ongoing.</p>
+                <p className="text-x-ink/70 text-[12px]">
+                  Leave blank if ongoing.
+                </p>
               </Field>
             </div>
           </Section>
           <Section
             errors={errors}
             id="project-section-2"
-            title="3. Project Goal"
+            title="Project Goal"
+            description="Anchors the project to who it was for and why it happened."
           >
             <Field
               name="problemStatement"
@@ -740,10 +809,11 @@ export function ProjectForm({
           <Section
             errors={errors}
             id="project-section-3"
-            title="4. Team Members"
+            title="Team Members"
+            description="Leads, designers and developers who built the project."
           >
-            <div id={fieldId("teamMembers")} className="space-y-16">
-              <p>
+            <div id={fieldId("teamMembers")} className="space-y-12">
+              <p className="text-x-ink text-[13px] font-semibold">
                 Team roster{" "}
                 <span className="text-red">
                   *<span className="sr-only"> required to publish</span>
@@ -752,11 +822,36 @@ export function ProjectForm({
               {value.teamMembers.map((member, index) => (
                 <div
                   key={index}
-                  className="grid grid-cols-1 items-end gap-12 sm:grid-cols-[1fr_1fr_auto]"
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-8 sm:grid-cols-[minmax(0,200px)_minmax(0,1fr)_auto]"
                 >
+                  <Field
+                    name={`teamMembers.${index}.role`}
+                    label={`Role ${index + 1}`}
+                    hideLabel
+                    error={errors[`teamMembers.${index}.role`]}
+                  >
+                    <input
+                      id={fieldId(`teamMembers.${index}.role`)}
+                      className={control}
+                      value={member.role}
+                      maxLength={100}
+                      placeholder="Project Lead, Designer, Developer…"
+                      onChange={(event) =>
+                        update(
+                          "teamMembers",
+                          value.teamMembers.map((row, i) =>
+                            i === index
+                              ? { ...row, role: event.target.value }
+                              : row
+                          )
+                        )
+                      }
+                    />
+                  </Field>
                   <Field
                     name={`teamMembers.${index}.userId`}
                     label={`Team member ${index + 1}`}
+                    hideLabel
                     error={errors[`teamMembers.${index}.userId`]}
                   >
                     <MemberPicker
@@ -786,31 +881,9 @@ export function ProjectForm({
                       }}
                     />
                   </Field>
-                  <Field
-                    name={`teamMembers.${index}.role`}
-                    label={`Role ${index + 1}`}
-                    error={errors[`teamMembers.${index}.role`]}
-                  >
-                    <input
-                      id={fieldId(`teamMembers.${index}.role`)}
-                      className={control}
-                      value={member.role}
-                      maxLength={100}
-                      placeholder="Project Lead, Designer, Developer…"
-                      onChange={(event) =>
-                        update(
-                          "teamMembers",
-                          value.teamMembers.map((row, i) =>
-                            i === index
-                              ? { ...row, role: event.target.value }
-                              : row
-                          )
-                        )
-                      }
-                    />
-                  </Field>
-                  <Button
+                  <button
                     type="button"
+                    className={`${iconButton} col-start-2 row-start-1 sm:col-start-auto sm:row-start-auto`}
                     aria-label={`Remove team member ${index + 1}`}
                     onClick={() =>
                       update(
@@ -819,15 +892,16 @@ export function ProjectForm({
                       )
                     }
                   >
-                    Remove
-                  </Button>
+                    <Trash2 size={16} aria-hidden="true" />
+                  </button>
                 </div>
               ))}
               {errors.teamMembers && (
-                <p className="text-red">{errors.teamMembers}</p>
+                <p className="text-red text-[13px]">{errors.teamMembers}</p>
               )}
-              <Button
+              <button
                 type="button"
+                className={addRowButton}
                 disabled={value.teamMembers.length >= 100}
                 onClick={() =>
                   update("teamMembers", [
@@ -836,11 +910,17 @@ export function ProjectForm({
                   ])
                 }
               >
-                + Add Team Member
-              </Button>
+                <Plus size={15} aria-hidden="true" />
+                Add Team Member
+              </button>
             </div>
           </Section>
-          <Section errors={errors} id="project-section-4" title="5. Solution">
+          <Section
+            errors={errors}
+            id="project-section-4"
+            title="Solution"
+            description="The solution everyone's work led to."
+          >
             <Field
               name="solutionDescription"
               label="Explain your solution and its impact"
@@ -862,27 +942,19 @@ export function ProjectForm({
               label="Photos and videos"
               error={errors.demoMedia}
             >
-              <input
+              <DropZone
                 id={fieldId("demoMedia")}
-                type="file"
+                label="PNG, JPEG, WebP, GIF, MP4 or WebM. Up to 20 MB each, 50 per project."
                 accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"
                 multiple
-                className={control}
-                onChange={(event) => {
-                  void upload(event.target.files);
-                  event.target.value = "";
-                }}
+                onFiles={(files) => void upload(files)}
               />
-              <p className="text-gray-3">
-                PNG, JPEG, WebP, GIF, MP4 or WebM. Up to 20 MB per file; 50
-                files per project.
-              </p>
             </Field>
-            <ul className="space-y-12">
+            <ul className="grid grid-cols-1 gap-12 sm:grid-cols-2">
               {value.demoMedia.map((url, index) => (
                 <li
                   key={`${url}-${index}`}
-                  className="border-separator rounded-4 flex flex-wrap items-center gap-12 border p-12"
+                  className="border-x-line bg-x-card flex flex-wrap items-center gap-12 rounded-[7px] border p-12"
                 >
                   {/\.(mp4|webm)(?:\?|$)/i.test(url) ? (
                     <video
@@ -899,12 +971,14 @@ export function ProjectForm({
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="underline"
+                    aria-label={`Open media ${index + 1} full size`}
+                    className="text-x-navy text-[13px] hover:underline"
                   >
-                    Open media {index + 1}
+                    Open full size
                   </a>
-                  <Button
+                  <button
                     type="button"
+                    className={`${iconButton} ml-auto`}
                     onClick={() =>
                       update(
                         "demoMedia",
@@ -913,8 +987,8 @@ export function ProjectForm({
                     }
                     aria-label={`Remove media ${index + 1}`}
                   >
-                    Remove
-                  </Button>
+                    <Trash2 size={16} aria-hidden="true" />
+                  </button>
                 </li>
               ))}
             </ul>
@@ -922,10 +996,11 @@ export function ProjectForm({
           <Section
             errors={errors}
             id="project-section-5"
-            title="6. Resource Links"
+            title="Resource Links"
+            description="Where the project lives: Slack channels, repos, design files, deployed URLs."
           >
-            <div id={fieldId("resourceLinks")} className="space-y-16">
-              <p>
+            <div id={fieldId("resourceLinks")} className="space-y-12">
+              <p className="text-x-ink text-[13px] font-semibold">
                 Project resources
                 {required.includes("resourceLinks") && (
                   <span className="text-red">
@@ -937,11 +1012,12 @@ export function ProjectForm({
               {value.resourceLinks.map((link, index) => (
                 <div
                   key={index}
-                  className="grid grid-cols-1 items-end gap-12 sm:grid-cols-[180px_1fr_auto]"
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-8 sm:grid-cols-[minmax(0,200px)_minmax(0,1fr)_auto]"
                 >
                   <Field
                     name={`resourceLinks.${index}.type`}
                     label={`Link type ${index + 1}`}
+                    hideLabel
                   >
                     <select
                       id={fieldId(`resourceLinks.${index}.type`)}
@@ -973,6 +1049,7 @@ export function ProjectForm({
                   <Field
                     name={`resourceLinks.${index}.url`}
                     label={`URL ${index + 1}`}
+                    hideLabel
                     error={errors[`resourceLinks.${index}.url`]}
                   >
                     <input
@@ -998,8 +1075,9 @@ export function ProjectForm({
                       }
                     />
                   </Field>
-                  <Button
+                  <button
                     type="button"
+                    className={`${iconButton} col-start-2 row-start-1 sm:col-start-auto sm:row-start-auto`}
                     aria-label={`Remove resource link ${index + 1}`}
                     onClick={() =>
                       update(
@@ -1008,15 +1086,16 @@ export function ProjectForm({
                       )
                     }
                   >
-                    Remove
-                  </Button>
+                    <Trash2 size={16} aria-hidden="true" />
+                  </button>
                 </div>
               ))}
               {errors.resourceLinks && (
-                <p className="text-red">{errors.resourceLinks}</p>
+                <p className="text-red text-[13px]">{errors.resourceLinks}</p>
               )}
-              <Button
+              <button
                 type="button"
+                className={addRowButton}
                 disabled={value.resourceLinks.length >= 100}
                 onClick={() =>
                   update("resourceLinks", [
@@ -1025,23 +1104,40 @@ export function ProjectForm({
                   ])
                 }
               >
-                + Add Link
-              </Button>
+                <Plus size={15} aria-hidden="true" />
+                Add Link
+              </button>
             </div>
           </Section>
         </fieldset>
-        <footer className="border-x-line flex flex-wrap items-center justify-between gap-12 border-t pt-20">
-          <Link
-            href="/projects"
-            onClick={(event) => void leave(event)}
-            className="underline"
-          >
-            Back to projects
-          </Link>
-          <div className="flex flex-wrap gap-8">
+        <footer className="border-x-line bg-x-card/95 sticky bottom-0 z-20 -mx-24 flex flex-wrap items-center justify-between gap-12 border-t px-24 py-14 backdrop-blur md:-mx-68 md:px-68">
+          <p className="text-x-ink/75 text-[13px]">
+            {draft.status || (isDraft ? "Unpublished draft" : "Published")}
+          </p>
+          <div className="flex flex-wrap items-center gap-8">
+            {canDelete && projectId && (
+              <DeleteProject
+                id={projectId}
+                name={value.name}
+                disabled={busy || draft.blocked || accessLost}
+                beforeDelete={draft.waitForSaves}
+                onOpenChange={(open) => {
+                  if (open) draft.suspend();
+                  else draft.resume();
+                  setDeleteOpen(open);
+                }}
+              />
+            )}
+            <Link
+              href="/projects"
+              onClick={(event) => void leave(event)}
+              className="btn btn-x h-41 px-16"
+            >
+              Cancel
+            </Link>
             <Button
               type="submit"
-              variant="x"
+              variant="x-outline"
               className="h-41 px-16"
               disabled={locked}
             >

@@ -166,6 +166,9 @@ it("covers project browsing, mobile keyboard use and Lead/Admin publishing", asy
       .filter({ hasText: "Results: 2" })
       .waitFor();
     assert.equal(new URL(p.url()).searchParams.get("chapter_id"), own);
+    // The Filter panel stays open while filters apply; close it like a user
+    // would before reaching the chips underneath.
+    await p.keyboard.press("Escape");
     await p.getByRole("link", { name: "Clear filters", exact: true }).click();
     await p
       .getByRole("combobox", {

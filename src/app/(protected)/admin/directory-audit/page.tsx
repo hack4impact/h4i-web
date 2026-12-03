@@ -38,12 +38,12 @@ export default async function DirectoryAuditPage() {
           </li>
           <ChevronRight size={14} aria-hidden="true" />
           <li aria-current="page" className="text-x-navy font-semibold">
-            Audit log
+            Audit Log
           </li>
         </ol>
       </nav>
       <ExchangeHeader
-        title="Audit log"
+        title="Audit Log"
         subtitle="The last 50 directory approvals, edits and role changes."
         className="border-x-ink/80 border-b pb-16"
       />

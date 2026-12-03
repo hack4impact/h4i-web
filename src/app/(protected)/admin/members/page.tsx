@@ -54,7 +54,7 @@ export default async function MemberReviewPage({
   return (
     <ExchangePage>
       <ExchangeHeader
-        title="Member review"
+        title="Member Review"
         subtitle="Approve new directory profiles and keep an eye on everyone's status."
         className="border-x-ink/80 border-b pb-16"
         actions={
@@ -62,7 +62,7 @@ export default async function MemberReviewPage({
             href="/admin/directory-audit"
             className="btn btn-x btn-x-outline h-41 px-14"
           >
-            Audit log
+            Audit Log
           </Link>
         }
       />

@@ -47,7 +47,7 @@ function RequestClaim({
           className="h-41 w-full px-12"
           onClick={() => setComposing(true)}
         >
-          Claim this project
+          Request this project
         </Button>
       </>
     );
@@ -76,7 +76,7 @@ function RequestClaim({
       <FormField>
         <FormLabel>
           Message to {listing.sourcingChapter.name}
-          <span className="text-gray-3"> (optional)</span>
+          <span className="text-x-ink/70"> (optional)</span>
         </FormLabel>
         <FormDescription>
           Who would work on it and when you could start.
@@ -101,7 +101,8 @@ function RequestClaim({
         </Button>
         <Button
           type="button"
-          variant="ghost"
+          variant="x-outline"
+          className="h-36 px-12"
           onClick={() => setComposing(false)}
           disabled={pending}
         >
@@ -203,7 +204,7 @@ export function ClaimPanel({
     case "unclaimed":
       body = (
         <p>
-          No chapter has claimed this yet. {listing.sourcingChapter.name}
+          No chapter has requested this yet. {listing.sourcingChapter.name}
           &apos;s leads get an email when one does.
         </p>
       );
@@ -220,9 +221,9 @@ export function ClaimPanel({
                 : "is working on this project."}
             </>
           ) : listing.status === "AVAILABLE" ? (
-            "Chapter leads can claim this project for their chapter."
+            "Chapter leads can request this project for their chapter."
           ) : (
-            "This project isn't open for claims."
+            "This project isn't open for requests."
           )}
         </p>
       );
@@ -232,7 +233,7 @@ export function ClaimPanel({
   return (
     <Card className="border-x-line bg-x-card text-x-ink space-y-12 rounded-[7px] p-20 text-[14px] leading-[19px]">
       <h2 className="text-x-navy text-[18px] leading-[22px] font-[700]">
-        Claim
+        Request
       </h2>
       {body}
     </Card>

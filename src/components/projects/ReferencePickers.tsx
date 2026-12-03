@@ -8,7 +8,7 @@ import type {
 } from "@/lib/projects/references";
 
 const control =
-  "border-separator bg-control focus-visible:outline-focus w-full rounded-4 border px-12 py-8 focus-visible:outline-2";
+  "border-x-line bg-x-card focus-visible:outline-focus w-full rounded-4 border px-12 py-8 focus-visible:outline-2";
 export function MemberAvatar({ name }: { name: string }) {
   const initials = name
     .split(/\s+/)
@@ -135,10 +135,10 @@ export function MemberPicker({
         />
       </div>
       {selected?.memberId && (
-        <p className="text-gray-3">Linked to Member Directory</p>
+        <p className="text-x-ink/70">Linked to Member Directory</p>
       )}
       {open && (
-        <div className="border-separator bg-root rounded-6 absolute z-20 max-h-240 w-full overflow-y-auto border p-4 shadow-lg">
+        <div className="border-x-line bg-x-card absolute z-20 max-h-240 w-full overflow-y-auto rounded-[7px] border p-4 shadow-lg">
           <ul id={`${id}-options`} role="listbox" aria-label="Member records">
             {list.map((member, index) => (
               <li key={member.id} role="presentation">
@@ -150,19 +150,19 @@ export function MemberPicker({
                   tabIndex={-1}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => choose(member)}
-                  className={`rounded-4 hover:bg-panel flex w-full items-center gap-8 px-8 py-8 text-left ${index === active ? "bg-panel" : ""}`}
+                  className={`rounded-4 hover:bg-x-panel flex w-full items-center gap-8 px-8 py-8 text-left ${index === active ? "bg-x-panel" : ""}`}
                 >
                   <MemberAvatar name={member.name} />
                   <span>
                     {member.name}
-                    <span className="text-gray-3 block">{member.role}</span>
+                    <span className="text-x-ink/70 block">{member.role}</span>
                   </span>
                 </button>
               </li>
             ))}
           </ul>
           {!list.length && (
-            <p role="status" className="text-gray-3 p-8">
+            <p role="status" className="text-x-ink/70 p-8">
               {found.query !== query
                 ? "Searching members…"
                 : found.error || "No shared member profiles found."}
@@ -267,13 +267,13 @@ export function PartnerPicker({
           }
         }}
       />
-      <p className="text-gray-3">
+      <p className="text-x-ink/70">
         {selectedId
           ? "Linked to Partner Directory"
           : "Free-text partner name; choose a result to link a directory record."}
       </p>
       {open && name.trim() && (
-        <div className="border-separator bg-root rounded-6 absolute z-20 max-h-240 w-full overflow-y-auto border p-4 shadow-lg">
+        <div className="border-x-line bg-x-card absolute z-20 max-h-240 w-full overflow-y-auto rounded-[7px] border p-4 shadow-lg">
           <ul
             id={`${id}-options`}
             role="listbox"
@@ -289,14 +289,14 @@ export function PartnerPicker({
                   tabIndex={-1}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => choose(partner)}
-                  className={`rounded-4 hover:bg-panel w-full px-12 py-10 text-left ${index === active ? "bg-panel" : ""}`}
+                  className={`rounded-4 hover:bg-x-panel w-full px-12 py-10 text-left ${index === active ? "bg-x-panel" : ""}`}
                 >
                   {partner.name}
                 </button>
               </li>
             ))}
           </ul>
-          <p role="status" className="text-gray-3 p-8">
+          <p role="status" className="text-x-ink/70 p-8">
             {result.q !== name
               ? "Searching Partner Directory…"
               : !result.available

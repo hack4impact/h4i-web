@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ListingForm } from "@/components/exchange/ListingForm";
 import {
+  Breadcrumbs,
   ExchangeHeader,
   ExchangePage,
   ExchangeTabs,
@@ -20,13 +21,21 @@ export default async function NewListingPage() {
     : undefined;
 
   return (
-    <ExchangePage className="max-w-[860px]">
-      <ExchangeTabs active={null} showMyChapter />
+    <ExchangePage className="max-w-[1100px] pb-0">
+      <div className="flex flex-wrap items-center justify-between gap-12">
+        <Breadcrumbs
+          items={[
+            { label: "Project Exchange", href: "/exchange" },
+            { label: "New project" },
+          ]}
+        />
+        <ExchangeTabs active={null} showMyChapter />
+      </div>
       <ExchangeHeader
         title="Upload New Project"
         subtitle="Share a project your chapter sourced so another chapter can take it on."
       />
-      <div className="pt-20">
+      <div className="pt-36">
         <ListingForm chapters={chapters} />
       </div>
     </ExchangePage>

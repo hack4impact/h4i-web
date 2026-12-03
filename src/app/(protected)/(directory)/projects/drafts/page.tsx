@@ -27,7 +27,7 @@ export default async function DraftsPage() {
         Back to published projects
       </Link>
       <ExchangeHeader
-        title="Project drafts"
+        title="Project Drafts"
         subtitle="Unpublished work available to you. Drafts are never shown in the Project Directory."
       />
       {drafts.length ? (

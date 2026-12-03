@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { ArrowLeft, ExternalLink, FileText } from "lucide-react";
+import { ExternalLink, FileText } from "lucide-react";
 import { CoverImage } from "@/components/exchange/CoverImage";
 import { ClaimPanel } from "@/components/exchange/ClaimPanel";
 import { ContactPanel } from "@/components/exchange/ContactPanel";
@@ -9,6 +8,7 @@ import { ListingManageActions } from "@/components/exchange/ListingManageActions
 import { StatusBadge } from "@/components/exchange/StatusBadge";
 import { VerifiedDate } from "@/components/exchange/VerifiedDate";
 import {
+  Breadcrumbs,
   ExchangePage,
   ExchangeTabs,
   XHeading,
@@ -76,13 +76,12 @@ export default async function ListingPage({
   return (
     <ExchangePage className="max-w-[1237px] md:px-41">
       <div className="flex flex-wrap items-center justify-between gap-12">
-        <Link
-          href="/exchange"
-          className="text-x-ink hover:text-x-navy inline-flex items-center gap-4 text-[13px] outline-none focus-visible:outline-2 focus-visible:outline-(--color-focus)"
-        >
-          <ArrowLeft size={12} strokeWidth={1.5} />
-          Back to projects
-        </Link>
+        <Breadcrumbs
+          items={[
+            { label: "Project Exchange", href: "/exchange" },
+            { label: listing.title },
+          ]}
+        />
         <ExchangeTabs active={null} showMyChapter={isLead} />
       </div>
 

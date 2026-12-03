@@ -12,9 +12,11 @@ export type Viewer = {
   chapterId: string | null;
 };
 
-// Client contact details and partner notes on a SourcedProject. Only chapter
-// leaders and admins may see them; for everyone else they are never selected
-// from the database, so they can't leak through a resolver.
+// Client contact details and partner notes on a SourcedProject. Chapter
+// leaders and admins may see them on every listing; other members only on a
+// listing their own chapter has been approved to take on. Viewers with no
+// chapter never have them selected from the database, and toListingView
+// strips them per row for everyone else, so they can't leak via a resolver.
 export const GATED_FIELDS = [
   "clientOrgName",
   "clientContactName",
@@ -25,6 +27,28 @@ export const GATED_FIELDS = [
 
 export function canViewContact(viewer: Viewer): boolean {
   return hasRole(viewer.role, CHAPTER_LEADERSHIP_ROLES);
+}
+
+type ClaimForContact = {
+  status: string;
+  claimingChapter: { id: string };
+};
+
+/**
+ * Whether this viewer may see this listing's contact: leaders and admins
+ * always; any member of the chapter whose claim on it was approved.
+ */
+export function canViewListingContact(
+  viewer: Viewer,
+  listing: { claims?: ClaimForContact[] }
+): boolean {
+  if (canViewContact(viewer)) return true;
+  if (!viewer.chapterId) return false;
+  return (listing.claims ?? []).some(
+    (claim) =>
+      claim.status === "APPROVED" &&
+      claim.claimingChapter.id === viewer.chapterId
+  );
 }
 
 const publicListingSelect = {
@@ -57,8 +81,10 @@ const gatedListingSelect = Object.fromEntries(
   GATED_FIELDS.map((field) => [field, true])
 ) as Record<(typeof GATED_FIELDS)[number], true>;
 
+// Members with a chapter might be on an approved claim, which is only known
+// per row, so their rows carry the gated fields and toListingView decides.
 export function listingSelect(viewer: Viewer) {
-  return canViewContact(viewer)
+  return canViewContact(viewer) || viewer.chapterId
     ? { ...publicListingSelect, ...gatedListingSelect }
     : publicListingSelect;
 }
@@ -88,7 +114,10 @@ export function toListingView(
 
   return {
     ...(view as Omit<ListingView, "contact">),
-    contact: canViewContact(viewer)
+    contact: canViewListingContact(
+      viewer,
+      row as { claims?: ClaimForContact[] }
+    )
       ? {
           clientOrgName: row.clientOrgName!,
           clientContactName: row.clientContactName!,

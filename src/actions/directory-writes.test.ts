@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   member: { create: vi.fn(), update: vi.fn(), findUnique: vi.fn() },
   alumni: { create: vi.fn(), update: vi.fn(), findUnique: vi.fn() },
   adminAuditLog: { create: vi.fn() },
+  user: { findUnique: vi.fn() },
 }));
 
 // No $transaction on the mock: the workflows fall through to their non-
@@ -14,6 +15,7 @@ vi.mock("@/lib/db", () => ({
     member: mocks.member,
     alumni: mocks.alumni,
     adminAuditLog: mocks.adminAuditLog,
+    user: mocks.user,
   },
 }));
 
@@ -52,6 +54,7 @@ beforeEach(() => {
   mocks.member.update.mockResolvedValue({ id: "member_1" });
   mocks.alumni.update.mockResolvedValue({ id: "alumni_1" });
   mocks.adminAuditLog.create.mockResolvedValue({ id: "audit_1" });
+  mocks.user.findUnique.mockResolvedValue({ chapterId: "chapter_home" });
 });
 
 describe("authentication", () => {
@@ -84,6 +87,21 @@ describe("createMyDirectoryProfile", () => {
     expect(data.adminHidden).toBe(false);
     expect(data.userId).toBe(OWNER);
     expect(data.displayName).toBe("Alex");
+  });
+
+  it("starts in the chapter the owner's account belongs to", async () => {
+    signedInAs("MEMBER");
+    mocks.member.findUnique.mockResolvedValue(null);
+
+    await createMyDirectoryProfile("MEMBER", { displayName: "Alex" });
+
+    expect(mocks.user.findUnique).toHaveBeenCalledWith({
+      where: { id: OWNER },
+      select: { chapterId: true },
+    });
+    expect(mocks.member.create.mock.calls[0][0].data.chapterId).toBe(
+      "chapter_home"
+    );
   });
 
   it("ignores a caller-supplied role and uses the session user id", async () => {

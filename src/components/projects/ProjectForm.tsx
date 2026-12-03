@@ -25,7 +25,7 @@ import {
 } from "@/lib/projects/validation";
 
 const control =
-  "border-separator bg-control focus-visible:outline-focus w-full rounded-4 border px-12 py-8 focus-visible:outline-2 disabled:opacity-60";
+  "border-x-line bg-x-card focus-visible:outline-focus w-full rounded-4 border px-12 py-8 focus-visible:outline-2 disabled:opacity-60";
 const stageLabels = {
   design: "Design",
   development: "Development",
@@ -408,7 +408,10 @@ export function ProjectForm({
       setBusy(false);
     }
   }
-  async function leave(event: MouseEvent<HTMLAnchorElement>) {
+  async function leave(
+    event: MouseEvent<HTMLAnchorElement>,
+    target = "/projects"
+  ) {
     if (
       event.metaKey ||
       event.ctrlKey ||
@@ -420,7 +423,7 @@ export function ProjectForm({
     event.preventDefault();
     if (busy) return;
     if (draft.blocked || accessLost || !draft.dirty) {
-      router.push("/projects");
+      router.push(target);
       return;
     }
     const invalid = draftErrors(value);
@@ -436,7 +439,7 @@ export function ProjectForm({
     try {
       await draft.save();
       if (draft.isActive()) {
-        router.push("/projects");
+        router.push(target);
         router.refresh();
       }
     } catch (error) {
@@ -446,6 +449,11 @@ export function ProjectForm({
       setBusy(false);
     }
   }
+  // Cancel goes back to where the edit started: the project, or the directory
+  // for a project that was never saved.
+  const cancelHref = initialId
+    ? `/projects/${encodeURIComponent(initialId)}`
+    : "/projects";
   if (!chapters.length)
     return (
       <ExchangePage className="space-y-16">
@@ -590,7 +598,7 @@ export function ProjectForm({
                   ))}
                 </select>
                 {chapters.length === 1 && (
-                  <p className="text-gray-3">Assigned to your chapter.</p>
+                  <p className="text-x-ink/70">Assigned to your chapter.</p>
                 )}
               </Field>
             </div>
@@ -962,7 +970,7 @@ export function ProjectForm({
                       controls
                       preload="metadata"
                       aria-label={`Project video ${index + 1}`}
-                      className="bg-panel h-100 w-160 object-contain"
+                      className="bg-x-panel h-100 w-160 object-contain"
                     />
                   ) : (
                     <MediaPreview src={url} index={index} />
@@ -1129,8 +1137,8 @@ export function ProjectForm({
               />
             )}
             <Link
-              href="/projects"
-              onClick={(event) => void leave(event)}
+              href={cancelHref}
+              onClick={(event) => void leave(event, cancelHref)}
               className="btn btn-x h-41 px-16"
             >
               Cancel
@@ -1160,14 +1168,14 @@ export function ProjectForm({
 }
 function MediaPreview({ src, index }: { src: string; index: number }) {
   const [failed, setFailed] = useState(false);
-  if (failed) return <span className="text-gray-3">Preview unavailable</span>;
+  if (failed) return <span className="text-x-ink/70">Preview unavailable</span>;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
       alt={index < 0 ? "Partner logo" : `Project photo ${index + 1}`}
       loading="lazy"
-      className="bg-panel h-100 w-160 object-contain"
+      className="bg-x-panel h-100 w-160 object-contain"
       onError={() => setFailed(true)}
     />
   );

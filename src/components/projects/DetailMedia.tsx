@@ -15,7 +15,8 @@ export function DetailImage({
   fallback?: string;
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  if (failedSrc === src) return <span className="text-gray-3">{fallback}</span>;
+  if (failedSrc === src)
+    return <span className="text-x-ink/70">{fallback}</span>;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -34,7 +35,7 @@ export function DetailMedia({ src, index }: { src: string; index: number }) {
     <figure className="border-x-line bg-x-card overflow-hidden rounded-[7px] border">
       {isVideo ? (
         failedSrc === src ? (
-          <p className="text-gray-3 p-20">
+          <p className="text-x-ink/70 p-20">
             Video unavailable. You can try opening the original below.
           </p>
         ) : (

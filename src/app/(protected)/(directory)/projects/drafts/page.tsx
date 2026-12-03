@@ -28,7 +28,7 @@ export default async function DraftsPage() {
       </Link>
       <ExchangeHeader
         title="Project drafts"
-        subtitle="Unpublished work available to you. Drafts are never shown on the project dashboard."
+        subtitle="Unpublished work available to you. Drafts are never shown in the Project Directory."
       />
       {drafts.length ? (
         <XCard className="mt-28 p-0">

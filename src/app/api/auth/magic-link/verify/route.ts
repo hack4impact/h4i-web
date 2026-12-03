@@ -1,3 +1,4 @@
+import { HOME_PATH } from "@/lib/home";
 import { NextRequest, NextResponse } from "next/server";
 import { randomBytes } from "crypto";
 import { db } from "@/lib/db";
@@ -51,7 +52,7 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    const response = NextResponse.redirect(new URL("/dashboard", request.url));
+    const response = NextResponse.redirect(new URL(HOME_PATH, request.url));
     response.cookies.set({
       name: SESSION_COOKIE,
       value: session.id,

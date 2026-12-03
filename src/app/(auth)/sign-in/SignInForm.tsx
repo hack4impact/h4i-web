@@ -1,8 +1,9 @@
 "use client";
 
+import { HOME_PATH } from "@/lib/home";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, CardDivider } from "@/components/ui/Card";
+import { Logo } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/Button";
 import {
   Form,
@@ -13,7 +14,7 @@ import {
 } from "@/components/ui/Form";
 
 export default function SignInForm({
-  callbackUrl = "/dashboard",
+  callbackUrl = HOME_PATH,
   initialError = null,
 }: {
   callbackUrl?: string;
@@ -105,17 +106,18 @@ export default function SignInForm({
 
   if (sentTo) {
     return (
-      <Card className="min-w-520">
-        <CardDivider className="mb-20" />
-        <h1 className="mb-16">Check your email</h1>
-        <p className="text-gray-2 mb-8">
+      <AuthCard>
+        <h1 className="font-display text-x-navy mb-12 text-[36px] leading-[1.1] font-[700] italic">
+          Check your email
+        </h1>
+        <p className="text-x-ink mb-20 text-[14px] leading-[20px]">
           If an account exists for <strong>{sentTo}</strong>, a sign-in link is
           on its way. The link expires in 15 minutes and can only be used once.
         </p>
         <Button
-          variant="ghost"
+          variant="x-outline"
           type="button"
-          className="w-full"
+          className="h-41 w-full"
           onClick={() => {
             setSentTo(null);
             switchMode("password");
@@ -123,15 +125,18 @@ export default function SignInForm({
         >
           Back to sign in
         </Button>
-      </Card>
+      </AuthCard>
     );
   }
 
   return (
-    <Card className="min-w-520">
-      <CardDivider className="mb-20" />
-
-      <h1 className="mb-32">Sign in</h1>
+    <AuthCard>
+      <h1 className="font-display text-x-navy text-[40px] leading-[1.1] font-[700] italic">
+        Sign in
+      </h1>
+      <p className="text-x-ink mt-6 mb-24 text-[14px]">
+        to the Hack4Impact volunteer platform
+      </p>
 
       <Form onSubmit={handleSubmit} noValidate>
         <FormField
@@ -159,12 +164,7 @@ export default function SignInForm({
             name="password"
             validate={(v) => (!v ? "Password is required." : null)}
           >
-            <div className="flex items-center justify-between">
-              <FormLabel>Password</FormLabel>
-              <a href="#" tabIndex={-1}>
-                Forgot password?
-              </a>
-            </div>
+            <FormLabel>Password</FormLabel>
             <div className="relative">
               <FormInput
                 type={showPassword ? "text" : "password"}
@@ -190,13 +190,15 @@ export default function SignInForm({
         )}
 
         {error && (
-          <p className="text-[11px] text-red-600 dark:text-red-400">{error}</p>
+          <p role="alert" className="text-red text-[13px]">
+            {error}
+          </p>
         )}
 
         <Button
-          variant="high-contrast"
+          variant="brand"
           type="submit"
-          className="w-full"
+          className="h-41 w-full"
           disabled={isPending}
         >
           {isPending
@@ -211,7 +213,7 @@ export default function SignInForm({
         <Button
           variant="ghost"
           type="button"
-          className="w-full"
+          className="text-x-navy h-36 w-full"
           disabled={isPending}
           onClick={() => switchMode(mode === "magic" ? "password" : "magic")}
         >
@@ -220,16 +222,20 @@ export default function SignInForm({
             : "Email me a sign-in link instead"}
         </Button>
       </Form>
+    </AuthCard>
+  );
+}
 
-      <div className="my-16 flex items-center gap-8">
-        <CardDivider className="flex-1" />
-        <span>or</span>
-        <CardDivider className="flex-1" />
+// The sign-in card: wordmark on top, white card in the Exchange's style.
+function AuthCard({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="w-full max-w-[440px]">
+      <div className="mb-20 flex justify-center">
+        <Logo href="/sign-in" />
       </div>
-
-      <Button className="w-full" type="button">
-        Continue with Google
-      </Button>
-    </Card>
+      <div className="x-form border-x-line bg-x-card text-x-ink rounded-[7px] border p-28 shadow-[0_8px_24px_rgba(35,74,118,0.08)] sm:p-32">
+        {children}
+      </div>
+    </div>
   );
 }

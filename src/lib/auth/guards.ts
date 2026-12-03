@@ -1,3 +1,4 @@
+import { HOME_PATH } from "@/lib/home";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSessionFromRequest, getCurrentSession } from "@/lib/auth/session";
@@ -34,12 +35,12 @@ export async function requireSession() {
   return session;
 }
 
-/** For pages only certain roles may see. Wrong role goes to the dashboard. */
+/** For pages only certain roles may see. Wrong role goes to the home page. */
 export async function requireRole(allowed: readonly AppRole[]) {
   const session = await requireSession();
 
   if (!hasRole(session.user.role, allowed)) {
-    redirect("/dashboard");
+    redirect(HOME_PATH);
   }
 
   return session;

@@ -146,12 +146,15 @@ test("another chapter's lead claims it", async ({ browser }) => {
   await page.context().close();
 });
 
-test("the sourcing chapter approves it from claim requests", async ({
+test("the sourcing chapter approves it from My Chapter", async ({
   browser,
 }) => {
   const page = await signIn(browser, USERS.berkeleyLead);
   await page.goto("/exchange");
-  await page.getByRole("link", { name: "Claim requests" }).click();
+  await page
+    .getByRole("navigation", { name: "Project Exchange" })
+    .getByRole("link", { name: "My Chapter" })
+    .click();
   await expect(page).toHaveURL("/exchange/claims");
 
   const row = page.getByRole("row").filter({ hasText: title });

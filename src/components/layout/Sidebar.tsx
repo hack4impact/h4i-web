@@ -4,22 +4,15 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu } from "@base-ui/react/menu";
 import {
-  LayoutDashboard,
-  Building2,
-  Handshake,
-  FolderOpen,
-  Users,
-  Contact,
-  UserCheck,
-  ChevronDown,
+  ChevronsUpDown,
+  CircleUserRound,
   Compass,
-  Inbox,
+  FolderOpen,
+  UserCheck,
+  Users,
 } from "lucide-react";
-import {
-  CHAPTER_LEADERSHIP_ROLES,
-  hasRole,
-  isDirectoryAdmin,
-} from "@/lib/auth/roles";
+import { Logo } from "@/components/layout/Logo";
+import { isDirectoryAdmin } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 
 export type SidebarUser = {
@@ -61,23 +54,32 @@ function UserMenu({ user }: { user: SidebarUser }) {
 
   return (
     <Menu.Root>
-      <Menu.Trigger className="rounded-4 hover:bg-ghost-hover data-[popup-open]:bg-ghost-hover flex w-fit max-w-full items-center gap-10 px-4 py-4 pr-8 outline-none focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]">
-        <div
-          className="bg-blue-3 flex shrink-0 items-center justify-center rounded-full text-[11px] font-medium text-white"
-          style={{ width: 24, height: 24 }}
-        >
+      <Menu.Trigger className="hover:bg-x-sky data-[popup-open]:bg-x-sky flex w-full min-w-0 items-center gap-10 rounded-[7px] px-8 py-8 text-left outline-none focus-visible:outline-2 focus-visible:outline-(--color-focus)">
+        <span className="flex h-32 w-32 shrink-0 items-center justify-center rounded-full bg-(--color-x-blue) text-[12px] font-semibold text-white">
           {initials}
-        </div>
-        <span className="text-gray-1 truncate text-lg font-medium">{name}</span>
-        <ChevronDown
-          size={8}
-          strokeWidth={1.5}
-          className="text-gray-4 shrink-0"
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="text-x-navy block truncate text-[13px] font-semibold">
+            {name}
+          </span>
+          <span className="text-x-ink/70 block truncate text-[12px]">
+            {email}
+          </span>
+        </span>
+        <ChevronsUpDown
+          size={14}
+          strokeWidth={1.75}
+          className="text-x-ink/60 shrink-0"
         />
       </Menu.Trigger>
 
       <Menu.Portal>
-        <Menu.Positioner align="start" sideOffset={4} className="z-50">
+        <Menu.Positioner
+          align="start"
+          side="top"
+          sideOffset={6}
+          className="z-50"
+        >
           <Menu.Popup className="menu-popup max-w-224">
             <div className="flex flex-col gap-2 px-12 py-4">
               <span className="text-gray-3">Signed in as</span>
@@ -102,104 +104,93 @@ type NavItemProps = {
   href: string;
   label: string;
   icon: React.ReactNode;
-  count?: number;
+  // Paths that also count as this item (e.g. a profile inside the directory).
+  matches?: string[];
   // A sub-path with its own nav item, so this one isn't active there too.
-  excludes?: string;
+  excludes?: string[];
 };
 
-function NavItem({ href, label, icon, count, excludes }: NavItemProps) {
+function NavItem({
+  href,
+  label,
+  icon,
+  matches = [],
+  excludes = [],
+}: NavItemProps) {
   const pathname = usePathname();
-  const isActive =
-    (pathname === href || pathname.startsWith(href + "/")) &&
-    !(
-      excludes &&
-      (pathname === excludes || pathname.startsWith(excludes + "/"))
-    );
+  const under = (path: string) =>
+    pathname === path || pathname.startsWith(path + "/");
+  const isActive = [href, ...matches].some(under) && !excludes.some(under);
 
   return (
     <Link
       href={href}
+      aria-current={isActive ? "page" : undefined}
       className={cn(
-        "rounded-4 flex h-32 w-auto shrink-0 cursor-default items-center gap-8 px-8 text-lg outline-none focus-visible:outline-2 focus-visible:outline-[var(--color-focus)] sm:w-full",
+        "flex h-40 shrink-0 items-center gap-10 rounded-[7px] px-12 text-[14px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus) sm:w-full",
         isActive
-          ? "bg-ghost-hover text-gray-1"
-          : "text-gray-2 hover:bg-ghost-hover"
+          ? "bg-(--color-x-blue) font-semibold text-white"
+          : "text-x-ink hover:bg-x-sky hover:text-x-navy"
       )}
     >
       <span className="shrink-0">{icon}</span>
-      <span className="flex-1 whitespace-nowrap">{label}</span>
-      {count !== undefined && (
-        <span className="text-gray-3 tabular-nums">
-          {count.toLocaleString()}
-        </span>
-      )}
+      <span className="whitespace-nowrap">{label}</span>
     </Link>
   );
 }
 
+const icon = { size: 17, strokeWidth: 1.75 } as const;
+
+// The app's navigation, after the SP26 design: wordmark, the directories and
+// tools that exist today, and the account at the bottom. Sections without a
+// built page (dashboard, Notion-backed chapter / partner / volunteer lists)
+// stay out until they're designed and built.
 export function Sidebar({ user }: { user: SidebarUser }) {
-  const showDirectoryAudit = isDirectoryAdmin(user.role);
-  const showClaimRequests = hasRole(user.role, CHAPTER_LEADERSHIP_ROLES);
+  const admin = isDirectoryAdmin(user.role);
 
   return (
-    <aside className="border-separator bg-panel flex w-full flex-none flex-col border-b sm:h-full sm:w-240 sm:border-r sm:border-b-0">
-      <div className="flex flex-1 flex-col gap-8 p-12 sm:gap-24">
-        <UserMenu user={user} />
+    <aside className="border-x-line flex w-full flex-none flex-col border-b bg-(--color-x-canvas) sm:h-full sm:w-240 sm:border-r sm:border-b-0">
+      <div className="flex items-center gap-12 overflow-x-auto p-12 sm:flex-1 sm:flex-col sm:items-stretch sm:gap-28 sm:p-16">
+        <div className="hidden sm:block">
+          <Logo />
+        </div>
         <nav
           aria-label="Main"
-          className="flex overflow-x-auto sm:block sm:space-y-2"
+          className="flex gap-4 sm:flex-1 sm:flex-col sm:gap-4"
         >
           <NavItem
-            href="/dashboard"
-            label="Dashboard"
-            icon={<LayoutDashboard size={15} strokeWidth={1.5} />}
-          />
-          <NavItem
-            href="/chapters"
-            label="Chapters"
-            icon={<Building2 size={15} strokeWidth={1.5} />}
-          />
-          <NavItem
-            href="/partners"
-            label="Partners"
-            icon={<Handshake size={15} strokeWidth={1.5} />}
-          />
-          <NavItem
             href="/projects"
-            label="Projects"
-            icon={<FolderOpen size={15} strokeWidth={1.5} />}
-          />
-          <NavItem
-            href="/members"
-            label="Members"
-            icon={<Contact size={15} strokeWidth={1.5} />}
-          />
-          {showDirectoryAudit ? (
-            <NavItem
-              href="/admin/members"
-              label="Member review"
-              icon={<UserCheck size={15} strokeWidth={1.5} />}
-            />
-          ) : null}
-          <NavItem
-            href="/volunteers"
-            label="Volunteers"
-            icon={<Users size={15} strokeWidth={1.5} />}
+            label="Project Directory"
+            icon={<FolderOpen {...icon} />}
           />
           <NavItem
             href="/exchange"
             label="Project Exchange"
-            icon={<Compass size={15} strokeWidth={1.5} />}
-            excludes="/exchange/claims"
+            icon={<Compass {...icon} />}
           />
-          {showClaimRequests ? (
+          <NavItem
+            href="/members"
+            label="Member Directory"
+            icon={<Users {...icon} />}
+            excludes={["/members/me"]}
+          />
+          {admin && (
             <NavItem
-              href="/exchange/claims"
-              label="Claim requests"
-              icon={<Inbox size={15} strokeWidth={1.5} />}
+              href="/admin/members"
+              label="Member Review"
+              icon={<UserCheck {...icon} />}
+              matches={["/admin/directory-audit"]}
             />
-          ) : null}
+          )}
+          <NavItem
+            href="/members/me"
+            label="My Profile"
+            icon={<CircleUserRound {...icon} />}
+          />
         </nav>
+        <div className="border-x-line shrink-0 sm:border-t sm:pt-12">
+          <UserMenu user={user} />
+        </div>
       </div>
     </aside>
   );

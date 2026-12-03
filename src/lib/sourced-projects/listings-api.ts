@@ -16,6 +16,7 @@ const SUMMARY_FIELDS = /* GraphQL */ `
   title
   description
   causeArea
+  coverImageUrl
   status
   postedAt
   lastVerifiedAt
@@ -132,6 +133,7 @@ export type ListingSummary = {
   title: string;
   description: string;
   causeArea: CauseArea;
+  coverImageUrl: string | null;
   status: SourcedProjectStatus;
   postedAt: string;
   lastVerifiedAt: string;
@@ -204,6 +206,7 @@ export type ListingInput = ListingContact & {
   scope: string;
   causeArea: CauseArea;
   techContext: string | null;
+  coverImageUrl: string | null;
   handoffNotes: string;
   links: ListingLink[];
 };

@@ -34,6 +34,7 @@ const publicListingSelect = {
   scope: true,
   causeArea: true,
   techContext: true,
+  coverImageUrl: true,
   status: true,
   handoffNotes: true,
   postedAt: true,

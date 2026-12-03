@@ -11,6 +11,10 @@ import { SEED_USERS } from "./users";
 // Sourced Project Exchange listings, claims, and links. Fixed ids, so the
 // integration tests can rely on them and re-running the seed is safe.
 
+// Free photos from Unsplash (unsplash.com/license), cropped wide by their CDN.
+const unsplash = (photo: string) =>
+  `https://images.unsplash.com/photo-${photo}?auto=format&fit=crop&w=1200&h=480&q=80`;
+
 const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000);
 
 const leadOf = (chapterId: ChapterId) =>
@@ -25,6 +29,7 @@ type SeedListing = {
   scope: string;
   causeArea: CauseArea;
   techContext?: string;
+  coverImageUrl?: string;
   status: SourcedProjectStatus;
   handoffNotes: string;
   sourcingChapterId: ChapterId;
@@ -42,6 +47,7 @@ type SeedListing = {
 const LISTINGS: SeedListing[] = [
   {
     id: "seed-listing-01",
+    coverImageUrl: unsplash("1593113616828-6f22bca04804"),
     title: "Volunteer shift scheduler for a community food bank",
     description:
       "A regional food bank coordinates 300+ weekly volunteers through a shared spreadsheet and group texts. They want a self-serve scheduling tool where volunteers sign up for warehouse and distribution shifts.",
@@ -63,6 +69,7 @@ const LISTINGS: SeedListing[] = [
   },
   {
     id: "seed-listing-02",
+    coverImageUrl: unsplash("1599689868384-59cb2b01bb21"),
     title: "Tutor matching platform for after-school literacy program",
     description:
       "An after-school literacy nonprofit manually matches volunteer tutors with K-5 students based on availability and reading level.",
@@ -83,6 +90,7 @@ const LISTINGS: SeedListing[] = [
   },
   {
     id: "seed-listing-03",
+    coverImageUrl: unsplash("1567496898669-ee935f5f647a"),
     title: "Housing waitlist tracker for a tenant advocacy group",
     description:
       "A tenant advocacy group tracks families waiting for affordable housing placements in disconnected spreadsheets across caseworkers.",
@@ -103,6 +111,7 @@ const LISTINGS: SeedListing[] = [
   },
   {
     id: "seed-listing-04",
+    coverImageUrl: unsplash("1519494026892-80bbd2d6fd0d"),
     title: "Clinic appointment reminder system",
     description:
       "A free health clinic loses a large share of appointments to no-shows and wants automated SMS reminders.",
@@ -124,6 +133,7 @@ const LISTINGS: SeedListing[] = [
   },
   {
     id: "seed-listing-05",
+    coverImageUrl: unsplash("1777150895644-2ca253ee1c93"),
     title: "Tree planting impact map",
     description:
       "An urban forestry nonprofit wants a public map showing every tree they have planted, with species and planting date.",
@@ -142,6 +152,7 @@ const LISTINGS: SeedListing[] = [
   },
   {
     id: "seed-listing-06",
+    coverImageUrl: unsplash("1524178232363-1fb2b075b655"),
     title: "Job readiness course tracker",
     description:
       "A workforce development nonprofit runs job readiness courses and tracks attendance and placement outcomes on paper.",
@@ -162,6 +173,7 @@ const LISTINGS: SeedListing[] = [
   },
   {
     id: "seed-listing-07",
+    coverImageUrl: unsplash("1560421683-6856ea585c78"),
     title: "Youth arts program registration site",
     description:
       "A youth arts nonprofit wants online registration and payment-free scholarship applications for summer programs.",
@@ -180,6 +192,7 @@ const LISTINGS: SeedListing[] = [
   },
   {
     id: "seed-listing-08",
+    coverImageUrl: unsplash("1494172961521-33799ddd43a5"),
     title: "Voter registration drive coordinator",
     description:
       "A nonpartisan civic group runs voter registration drives at campuses and community events and needs to coordinate volunteers and track registrations.",
@@ -198,6 +211,7 @@ const LISTINGS: SeedListing[] = [
   },
   {
     id: "seed-listing-09",
+    coverImageUrl: unsplash("1593113598332-cd288d649433"),
     title: "Mobile pantry route planner",
     description:
       "A mobile food pantry wants help planning weekly delivery routes across rural stops.",
@@ -216,6 +230,7 @@ const LISTINGS: SeedListing[] = [
   },
   {
     id: "seed-listing-10",
+    coverImageUrl: unsplash("1604881991720-f91add269bed"),
     title: "Mental health resource directory",
     description:
       "A student mental health nonprofit wants a searchable directory of free and sliding-scale mental health resources by region.",
@@ -234,6 +249,7 @@ const LISTINGS: SeedListing[] = [
   },
   {
     id: "seed-listing-11",
+    coverImageUrl: unsplash("1512238972088-8acb84db0771"),
     title: "Adult ESL class attendance app",
     description:
       "An adult ESL program needs simple attendance and progress tracking across five community sites.",
@@ -253,6 +269,7 @@ const LISTINGS: SeedListing[] = [
   },
   {
     id: "seed-listing-12",
+    coverImageUrl: unsplash("1709805619372-40de3f158e83"),
     title: "Shelter bed availability dashboard",
     description:
       "A coalition of shelters wants a shared real-time view of bed availability for outreach workers.",
@@ -270,6 +287,7 @@ const LISTINGS: SeedListing[] = [
   },
   {
     id: "seed-listing-13",
+    coverImageUrl: unsplash("1652971799012-41787043b35d"),
     title: "Watershed water quality data portal",
     description:
       "A watershed council collects water quality samples from volunteer monitors and wants a portal to submit and visualize readings.",
@@ -288,6 +306,7 @@ const LISTINGS: SeedListing[] = [
   },
   {
     id: "seed-listing-14",
+    coverImageUrl: unsplash("1531058240690-006c446962d8"),
     title: "Microloan application portal",
     description:
       "A microlending nonprofit wants to move small business loan applications from paper to a secure online form.",
@@ -306,6 +325,7 @@ const LISTINGS: SeedListing[] = [
   },
   {
     id: "seed-listing-15",
+    coverImageUrl: unsplash("1775568109786-18598bf7b294"),
     title: "Community garden plot reservation system",
     description:
       "A network of community gardens allocates plots each spring through a paper lottery and wants an online reservation and waitlist system.",

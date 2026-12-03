@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { ArrowLeft, ExternalLink, FileText } from "lucide-react";
-import { CauseBanner } from "@/components/exchange/CauseBanner";
+import { CoverImage } from "@/components/exchange/CoverImage";
 import { ClaimPanel } from "@/components/exchange/ClaimPanel";
 import { ContactPanel } from "@/components/exchange/ContactPanel";
 import { ListingManageActions } from "@/components/exchange/ListingManageActions";
@@ -116,9 +116,10 @@ export default async function ListingPage({
         {canManage && <ListingManageActions listingId={listing.id} />}
       </header>
 
-      <CauseBanner
+      <CoverImage
+        src={listing.coverImageUrl}
         causeArea={listing.causeArea}
-        className="border-x-image-line mt-24 h-240 rounded-[7px] border"
+        className="border-x-image-line mt-24 block h-240 w-full rounded-[7px] border"
       />
 
       <div className="grid gap-24 pt-24 lg:grid-cols-[minmax(0,1fr)_320px]">

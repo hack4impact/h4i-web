@@ -113,6 +113,7 @@ const typeDefs = /* GraphQL */ `
     scope: String!
     causeArea: CauseArea!
     techContext: String
+    coverImageUrl: String
     status: SourcedProjectStatus!
     handoffNotes: String!
     postedAt: String!
@@ -158,6 +159,7 @@ const typeDefs = /* GraphQL */ `
     scope: String!
     causeArea: CauseArea!
     techContext: String
+    coverImageUrl: String
     handoffNotes: String!
     clientOrgName: String!
     clientContactName: String!
@@ -174,6 +176,7 @@ const typeDefs = /* GraphQL */ `
     scope: String
     causeArea: CauseArea
     techContext: String
+    coverImageUrl: String
     handoffNotes: String
     clientOrgName: String
     clientContactName: String

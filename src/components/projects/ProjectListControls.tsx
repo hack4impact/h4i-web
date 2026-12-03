@@ -34,13 +34,6 @@ export function ProjectListControls({
   const form = useRef<HTMLFormElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const restoreFocus = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    []
-  );
   useEffect(() => {
     if (search.current && document.activeElement !== search.current)
       search.current.value = query.q ?? "";
@@ -66,7 +59,6 @@ export function ProjectListControls({
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, []);
   function apply() {
-    if (timer.current) clearTimeout(timer.current);
     if (!form.current) return;
     const values = Object.fromEntries(new FormData(form.current)) as Record<
       string,
@@ -145,9 +137,12 @@ export function ProjectListControls({
             aria-describedby="project-search-help"
             className="border-x-ink bg-x-card text-x-ink focus-visible:outline-focus placeholder:text-x-ink/60 min-h-44 w-full rounded-[7px] border pr-8 pl-36 text-[14px] focus-visible:outline-2"
             placeholder="Search projects, partners, chapters..."
-            onChange={() => {
-              if (timer.current) clearTimeout(timer.current);
-              timer.current = setTimeout(apply, 350);
+            enterKeyHint="search"
+            // Searching waits for Enter (which submits the form), so results
+            // don't jump while someone is still typing. Emptying the box shows
+            // everything again right away.
+            onChange={(event) => {
+              if (!event.currentTarget.value && query.q) apply();
             }}
           />
           <datalist id="project-chapter-suggestions">
@@ -156,8 +151,8 @@ export function ProjectListControls({
             ))}
           </datalist>
           <span id="project-search-help" className="sr-only">
-            Results update as you type. Chapter names are suggested; you can
-            also select a chapter in Filter.
+            Press Enter to search. Chapter names are suggested; you can also
+            select a chapter in Filter.
           </span>
         </label>
         <details name="project-toolbar" className="group sm:relative">
@@ -301,7 +296,6 @@ export function ProjectListControls({
               aria-label={`Remove ${chip.label}`}
               onClick={() => {
                 restoreFocus.current = true;
-                if (timer.current) clearTimeout(timer.current);
               }}
             >
               {chip.label} ×
@@ -312,7 +306,6 @@ export function ProjectListControls({
             className="text-x-navy inline-flex min-h-44 items-center px-8 text-[13px] underline-offset-2 hover:underline"
             onClick={() => {
               restoreFocus.current = true;
-              if (timer.current) clearTimeout(timer.current);
             }}
           >
             Clear filters

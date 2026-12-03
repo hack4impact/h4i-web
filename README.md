@@ -192,7 +192,7 @@ Client contact fields and partner notes are exposed under `contact`. For anyone 
 | `/exchange/new`, `/exchange/[id]/edit` | Leads of the sourcing chapter, admins | Post and edit listings                       |
 | `/exchange/claims`                     | Chapter leads, admins                 | Approve or reject requests, follow your own  |
 
-- `/exchange` lists every chapter's open projects (available or claim pending). Pick a status, or "Any status" (`status=ALL`), to see claimed and finished ones. Search and filters (status, cause area, chapter) live in the URL as `q`, `status`, `cause`, and `chapter`, so a filtered view can be shared or reloaded. Unknown values are ignored.
+- `/exchange` lists every chapter's open projects (Available or Requested). Pick a status, or "Any status" (`status=ALL`), to see claimed and finished ones. Search and filters (status, cause area, chapter) live in the URL as `q`, `status`, `cause`, and `chapter`, so a filtered view can be shared or reloaded. Unknown values are ignored.
 - `/exchange/[id]` is the detail page. Leads of the sourcing chapter and admins also get Edit and Withdraw. The Claim panel shows each viewer only the claim actions the API allows them (`src/lib/sourced-projects/claim-view.ts`). The Client contact panel is locked for members.
 - `/exchange/claims` is where leads approve or reject requests for their listings and follow their own chapter's requests. It's linked from the sidebar for leads and admins.
 - `/exchange/new` and `/exchange/[id]/edit` are the posting and edit form. It validates with the same zod schema as the API and warns, without blocking, when an email or phone number is typed into a field every member can read (`src/lib/sourced-projects/contact-detection.ts`).

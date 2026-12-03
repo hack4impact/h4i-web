@@ -213,8 +213,8 @@ export default async function ClaimsPage({
           showSourcingChapter={showSourcingChapter}
         />
         <Group
-          title="In progress"
-          empty="No approved claims."
+          title="Matched"
+          empty="No matched projects yet."
           claims={byStatus(["APPROVED"])}
           direction={tab.direction}
           showSourcingChapter={showSourcingChapter}

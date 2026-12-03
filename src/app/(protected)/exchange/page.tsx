@@ -50,7 +50,7 @@ export default async function ExchangePage({
           </Link>
         ) : (
           <Link href="/exchange?status=ALL" className="btn">
-            See claimed and past projects
+            See matched and past projects
           </Link>
         )
       }

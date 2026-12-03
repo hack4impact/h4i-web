@@ -27,16 +27,14 @@ function fakeDb() {
     ]),
   };
   const alumni = {
-    findMany: vi
-      .fn()
-      .mockResolvedValue([
-        {
-          id: "a1",
-          displayName: "Newest",
-          userId: "u2",
-          createdAt: new Date("2026-06-01"),
-        },
-      ]),
+    findMany: vi.fn().mockResolvedValue([
+      {
+        id: "a1",
+        displayName: "Newest",
+        userId: "u2",
+        createdAt: new Date("2026-06-01"),
+      },
+    ]),
     groupBy: vi.fn().mockResolvedValue([
       { approvalStatus: "APPROVED", _count: 3 },
       { approvalStatus: "REJECTED", _count: 1 },
